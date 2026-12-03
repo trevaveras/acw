@@ -616,7 +616,7 @@ function cmdInit(target: string) {
   out(`chart workspace ready at ${dest}${gitNote}`);
   out(`added: ${added.join(", ")}`);
   if (skipped.length) out(`kept existing: ${skipped.join(", ")}`);
-  out(`next: add your Datawrapper token (SETUP.md, step 3), then open this folder in Claude and run "acw doctor"`);
+  out(`next: install the plugin if needed, add your Datawrapper token and connect Word (SETUP.md), then open this folder in Claude and run "acw doctor"`);
 }
 
 // ---------------------------------------------------------------------------------------------

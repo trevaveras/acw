@@ -1,6 +1,6 @@
 {
   "name": "acw",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Build and revise Datawrapper charts from data and code with Claude, with every published version tracked by auto-chart wrapper and kept in sync with Word.",
   "author": { "name": "auto-chart wrapper" },
   "keywords": ["datawrapper", "charts", "data visualization", "word"]
