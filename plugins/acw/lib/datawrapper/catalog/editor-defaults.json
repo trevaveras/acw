@@ -1,0 +1,2655 @@
+{
+ "column-chart": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "compare": {
+    "enabled": false,
+    "differenceLabel": true
+   },
+   "sort-by": "first",
+   "overlays": [],
+   "base-color": 0,
+   "grid-lines": "show",
+   "bar-padding": 60,
+   "sort-values": false,
+   "valueLabels": {
+    "show": "hover",
+    "enabled": true,
+    "placement": "outside",
+    "preventOverlap": true
+   },
+   "yAxisLabels": {
+    "enabled": true,
+    "alignment": "left",
+    "placement": "outside"
+   },
+   "custom-range": [
+    "",
+    ""
+   ],
+   "custom-ticks": "",
+   "disable-tabs": true,
+   "grid-lines-x": {
+    "type": "ticks",
+    "enabled": false
+   },
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "reverse-order": false,
+   "rotate-labels": "auto",
+   "x-grid-format": "auto",
+   "y-grid-format": "0,0.[00]",
+   "absolute-scale": false,
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {},
+    "excludeFromKey": []
+   },
+   "custom-range-x": [
+    "",
+    ""
+   ],
+   "custom-ticks-x": "",
+   "plotHeightMode": "fixed",
+   "show-color-key": false,
+   "xGridAlignment": "baseline",
+   "color-by-column": false,
+   "plotHeightFixed": 300,
+   "plotHeightRatio": 0.5,
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "range-annotations": [],
+   "stack-color-legend": false
+  },
+  "axes": {
+   "column": "2023"
+  },
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 407,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 338
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-area": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "lines": {
+    "Beta": {},
+    "Alpha": {},
+    "Gamma": {}
+   },
+   "x-grid": "off",
+   "y-grid": "on",
+   "overlays": [],
+   "base-color": 0,
+   "sort-areas": "keep",
+   "stack-areas": true,
+   "area-opacity": 0.5,
+   "stack-to-100": false,
+   "custom-colors": {},
+   "interpolation": "linear",
+   "show-tooltips": true,
+   "x-grid-format": "auto",
+   "y-grid-format": "0,0.[00]",
+   "y-grid-labels": "auto",
+   "chart-type-set": true,
+   "color-category": {
+    "map": {}
+   },
+   "custom-range-x": [
+    "",
+    ""
+   ],
+   "custom-range-y": [
+    "",
+    ""
+   ],
+   "custom-ticks-x": "",
+   "custom-ticks-y": "",
+   "plotHeightMode": "fixed",
+   "show-color-key": true,
+   "plotHeightFixed": 300,
+   "plotHeightRatio": 0.5,
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "range-annotations": [],
+   "stack-color-legend": false,
+   "y-grid-label-align": "left",
+   "area-separator-color": 0,
+   "area-separator-lines": false,
+   "reverse-color-legend": false
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 417,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {}
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-arrow-plot": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "overlays": [],
+   "base-color": 0,
+   "sort-range": {
+    "by": "start",
+    "enabled": false
+   },
+   "custom-range": [
+    "",
+    ""
+   ],
+   "range-extent": "nice",
+   "thick-arrows": false,
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "replace-flags": {
+    "style": "4x3",
+    "enabled": false
+   },
+   "reverse-order": false,
+   "tick-position": "bottom",
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {}
+   },
+   "show-arrow-key": false,
+   "show-color-key": false,
+   "color-by-column": false,
+   "group-by-column": false,
+   "label-alignment": "left",
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "custom-grid-lines": "",
+   "date-label-format": "YYYY",
+   "range-annotations": [],
+   "show-group-labels": true,
+   "show-value-labels": true,
+   "range-value-labels": "start",
+   "stack-color-legend": false,
+   "value-label-format": "0,0.[00]",
+   "valueLabelFormatPercentage": "0.[0]%"
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 175,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 106
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-bars": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "rules": false,
+   "thick": false,
+   "overlays": [],
+   "sort-bars": false,
+   "background": false,
+   "base-color": 0,
+   "force-grid": false,
+   "swap-labels": false,
+   "block-labels": false,
+   "custom-range": [
+    "",
+    ""
+   ],
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "replace-flags": {
+    "style": "4x3",
+    "enabled": false
+   },
+   "reverse-order": false,
+   "tick-position": "top",
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {},
+    "excludeFromKey": []
+   },
+   "show-color-key": false,
+   "color-by-column": false,
+   "group-by-column": false,
+   "label-alignment": "left",
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "custom-grid-lines": "",
+   "date-label-format": "YYYY",
+   "range-annotations": [],
+   "show-group-labels": true,
+   "show-value-labels": true,
+   "stack-color-legend": false,
+   "value-label-format": "0,0.[00]",
+   "show-category-labels": true,
+   "value-label-alignment": "left"
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 185,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 116
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-bars-bullet": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "rules": false,
+   "thick": false,
+   "overlays": [],
+   "base-color": 0,
+   "base-color2": 1,
+   "custom-range": [
+    "",
+    ""
+   ],
+   "replace-flags": {
+    "style": "4x3",
+    "enabled": false
+   },
+   "reverse-order": false,
+   "tick-position": "top",
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "excludeFromKey": []
+   },
+   "show-color-key": true,
+   "color-by-column": false,
+   "group-by-column": false,
+   "label-alignment": "left",
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "custom-grid-lines": "",
+   "date-label-format": "YYYY",
+   "range-annotations": [],
+   "show-group-labels": true,
+   "stack-color-legend": false,
+   "value-label-format": "0,0.[00]"
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 233,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 164
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-bars-grouped": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "rules": false,
+   "thick": false,
+   "overlays": [],
+   "background": false,
+   "base-color": 0,
+   "force-grid": false,
+   "block-labels": false,
+   "custom-range": [
+    "",
+    ""
+   ],
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "replace-flags": {
+    "style": "4x3",
+    "enabled": false
+   },
+   "reverse-order": false,
+   "tick-position": "top",
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {}
+   },
+   "show-color-key": true,
+   "color-by-column": false,
+   "group-by-column": false,
+   "label-alignment": "left",
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "custom-grid-lines": "",
+   "date-label-format": "YYYY",
+   "range-annotations": [],
+   "show-group-labels": true,
+   "show-value-labels": true,
+   "stack-color-legend": false,
+   "value-label-format": "0,0.[00]",
+   "value-label-alignment": "left",
+   "value-label-visibility": "always"
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 499,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 430
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-bars-split": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "rules": false,
+   "thick": false,
+   "overlays": [],
+   "sort-bars": false,
+   "background": true,
+   "base-color": 0,
+   "mirror-bars": false,
+   "custom-range": [
+    "",
+    ""
+   ],
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "replace-flags": {
+    "style": "4x3",
+    "enabled": false
+   },
+   "reverse-order": false,
+   "tick-position": "top",
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {}
+   },
+   "show-color-key": false,
+   "color-by-column": false,
+   "group-by-column": false,
+   "label-alignment": "left",
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "date-label-format": "YYYY",
+   "range-annotations": [],
+   "show-group-labels": true,
+   "show-value-labels": true,
+   "independent-scales": false,
+   "space-between-cols": 10,
+   "stack-color-legend": false,
+   "value-label-format": "0,0.[00]",
+   "compact-group-labels": false,
+   "value-label-alignment": "left"
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 204,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {}
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-bars-stacked": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "rules": false,
+   "thick": false,
+   "overlays": [],
+   "base-color": 0,
+   "force-grid": false,
+   "swap-labels": false,
+   "block-labels": false,
+   "custom-range": [
+    "",
+    ""
+   ],
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "replace-flags": {
+    "style": "4x3",
+    "enabled": false
+   },
+   "reverse-order": false,
+   "tick-position": "top",
+   "totals-labels": false,
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {}
+   },
+   "show-color-key": true,
+   "color-by-column": false,
+   "group-by-column": false,
+   "label-alignment": "left",
+   "text-annotations": [],
+   "value-label-mode": "left",
+   "custom-area-fills": [],
+   "custom-grid-lines": "",
+   "date-label-format": "YYYY",
+   "range-annotations": [],
+   "show-group-labels": true,
+   "show-value-labels": true,
+   "stack-percentages": false,
+   "stack-color-legend": false,
+   "value-label-format": "0,0.[00]",
+   "stack-show-absolute": false,
+   "totals-labels-position": "before",
+   "value-label-visibility": "always"
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 215,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 146
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-donuts": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "group": {
+    "num_slices": 5
+   },
+   "overlays": [],
+   "pie_size": {
+    "inside_labels": 75,
+    "outside_labels": 50
+   },
+   "color_key": {
+    "stack": false,
+    "enabled": true,
+    "position": "top",
+    "label_values": false
+   },
+   "base-color": 0,
+   "slice_order": "descending",
+   "show_percent": false,
+   "inside_labels": {
+    "enabled": true
+   },
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {}
+   },
+   "outside_labels": {
+    "edge": false,
+    "color": false,
+    "enabled": false
+   },
+   "color-by-column": false,
+   "donut_hole_size": 50,
+   "small_multiples": {
+    "group_value_label": {
+     "single_selected_row": 0
+    }
+   },
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "label_text_slices": true,
+   "range-annotations": [],
+   "donut_center_label": {
+    "type": "total",
+    "enabled": false,
+    "single_selected_row": 0
+   },
+   "value-label-format": "0,0.[00]",
+   "label_values_slices": true
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 557,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {}
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-dot-plot": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "overlays": [],
+   "base-color": 0,
+   "custom-range": [
+    "",
+    ""
+   ],
+   "range-extent": "nice",
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "replace-flags": {
+    "style": "4x3",
+    "enabled": false
+   },
+   "reverse-order": false,
+   "tick-position": "top",
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {}
+   },
+   "show-color-key": false,
+   "color-by-column": false,
+   "group-by-column": false,
+   "highlight-range": false,
+   "label-alignment": "left",
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "custom-grid-lines": "",
+   "date-label-format": "YYYY",
+   "range-annotations": [],
+   "show-group-labels": true,
+   "show-value-labels": true,
+   "stack-color-legend": false,
+   "value-label-format": "0,0.[00]"
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 175,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 106
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-lines": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "lines": {},
+   "x-grid": "off",
+   "y-grid": "on",
+   "scale-y": "linear",
+   "overlays": [],
+   "base-color": 0,
+   "labelMargin": {
+    "size": 50,
+    "custom": false,
+    "autoMobile": true
+   },
+   "label-colors": false,
+   "interpolation": "linear",
+   "show-tooltips": true,
+   "x-grid-format": "auto",
+   "y-grid-format": "auto",
+   "y-grid-labels": "auto",
+   "chart-type-set": true,
+   "color-category": {
+    "map": {}
+   },
+   "custom-range-x": [
+    "",
+    ""
+   ],
+   "custom-range-y": [
+    "",
+    ""
+   ],
+   "custom-ticks-x": "",
+   "custom-ticks-y": "",
+   "plotHeightMode": "fixed",
+   "variate-colors": false,
+   "connector-lines": true,
+   "plotHeightFixed": 300,
+   "plotHeightRatio": 0.5,
+   "text-annotations": [],
+   "y-grid-subdivide": true,
+   "custom-area-fills": [],
+   "range-annotations": [],
+   "value-label-colors": true,
+   "y-grid-label-align": "left"
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 395,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 326
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-maps-choropleth": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "labels": {
+    "max": 1,
+    "type": "places",
+    "places": [],
+    "enabled": false
+   },
+   "basemap": "massachusets-municipalities",
+   "legends": {
+    "color": {
+     "size": 170,
+     "title": "",
+     "labels": "ranges",
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "reverse": false,
+     "labelMax": "high",
+     "labelMin": "low",
+     "position": "above",
+     "hideItems": [],
+     "interactive": false,
+     "labelCenter": "medium",
+     "labelFormat": "0,0.[00]",
+     "orientation": "horizontal",
+     "customLabels": [],
+     "titleEnabled": false
+    },
+    "pattern": {
+     "size": 170,
+     "title": "",
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "position": "above",
+     "interactive": false,
+     "orientation": "horizontal",
+     "titleEnabled": false,
+     "useColorLegendPosition": true
+    },
+    "combined": {
+     "orientation": "horizontal"
+    }
+   },
+   "mapView": "full",
+   "miniMap": {
+    "size": 120,
+    "type": "region",
+    "enabled": false,
+    "offsetX": 1,
+    "offsetY": 1,
+    "position": "bottom-left",
+    "innerBorders": false
+   },
+   "tooltip": {
+    "body": "%REGION_VALUE%",
+    "title": "%REGION_NAME%",
+    "sticky": true,
+    "enabled": true
+   },
+   "patterns": {
+    "map": {},
+    "order": [],
+    "enabled": false,
+    "opacity": 50,
+    "colorType": "auto-contrast"
+   },
+   "zoomable": false,
+   "map-align": "center",
+   "colorscale": {
+    "map": {},
+    "mode": "continuous",
+    "stops": "equidistant",
+    "colors": [
+     {
+      "color": "#f0f9e8",
+      "position": 0
+     },
+     {
+      "color": "#b6e3bb",
+      "position": 0.16666666666666666
+     },
+     {
+      "color": "#75c8c5",
+      "position": 0.3333333333333333
+     },
+     {
+      "color": "#4ba8c9",
+      "position": 0.5
+     },
+     {
+      "color": "#2989bd",
+      "position": 0.6666666666666666
+     },
+     {
+      "color": "#0a6aad",
+      "position": 0.8333333333333334
+     },
+     {
+      "color": "#254b8c",
+      "position": 1
+     }
+    ],
+    "palette": 0,
+    "rangeMax": "",
+    "rangeMin": "",
+    "stopCount": 5,
+    "customStops": [
+     null,
+     null,
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "rangeCenter": "",
+    "categoryOrder": [],
+    "interpolation": "equidistant",
+    "categoryLabels": {}
+   },
+   "map-padding": 0,
+   "map-key-attr": "TOWN",
+   "map-type-set": true,
+   "chart-type-set": true,
+   "max-map-height": 650,
+   "min-label-zoom": 1,
+   "zoom-button-pos": "br",
+   "map-label-format": "0,0.[00]",
+   "text-annotations": [],
+   "range-annotations": [],
+   "hide-empty-regions": false,
+   "mapViewCropPadding": 10,
+   "avoid-label-overlap": true
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 476,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {}
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-maps-symbols": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "labels": {
+    "max": 1,
+    "type": "places",
+    "places": [],
+    "enabled": false
+   },
+   "basemap": "massachusets-municipalities",
+   "legends": {
+    "size": {
+     "type": "stacked",
+     "enabled": false,
+     "offsetX": 0,
+     "offsetY": 0,
+     "position": "above",
+     "showValues": true,
+     "titleWidth": 200,
+     "labelFormat": "auto",
+     "titleEnabled": true,
+     "labelPosition": "right",
+     "titlePosition": "left",
+     "valuesSetting": "auto",
+     "divergingTitle": {
+      "negative": "",
+      "positive": ""
+     }
+    },
+    "color": {
+     "size": 170,
+     "title": "",
+     "labels": "ranges",
+     "enabled": true,
+     "offsetX": 0,
+     "offsetY": 0,
+     "reverse": false,
+     "labelMax": "high",
+     "labelMin": "low",
+     "position": "above",
+     "hideItems": [],
+     "interactive": false,
+     "labelCenter": "medium",
+     "orientation": "horizontal",
+     "customLabels": [],
+     "titleEnabled": false
+    }
+   },
+   "mapView": "full",
+   "miniMap": {
+    "size": 120,
+    "type": "region",
+    "enabled": false,
+    "offsetX": 1,
+    "offsetY": 1,
+    "position": "bottom-left",
+    "innerBorders": false
+   },
+   "tooltip": {
+    "body": "",
+    "title": "",
+    "sticky": true,
+    "enabled": false
+   },
+   "max-size": 40,
+   "zoomable": false,
+   "map-align": "center",
+   "clustering": {
+    "size": 24,
+    "type": "noverlap",
+    "color": 0,
+    "enabled": false,
+    "gridSize": 15,
+    "showCount": true,
+    "tolerance": 0,
+    "iterations": 4,
+    "aggregation": "none"
+   },
+   "colorscale": {
+    "map": {},
+    "mode": "continuous",
+    "stops": "equidistant",
+    "colors": [],
+    "palette": 0,
+    "rangeMax": "",
+    "rangeMin": "",
+    "stopCount": 5,
+    "customStops": [],
+    "rangeCenter": "",
+    "categoryOrder": [],
+    "interpolation": "equidistant",
+    "categoryLabels": {}
+   },
+   "fixed-size": 10,
+   "map-padding": 0,
+   "map-type-set": true,
+   "symbol-color": 0,
+   "symbol-shape": "circle",
+   "symbol-stroke": {
+    "mode": "fixed",
+    "color": "#000000",
+    "enabled": true,
+    "opacity": 0.5
+   },
+   "blend-multiply": false,
+   "chart-type-set": true,
+   "clusterTooltip": {
+    "body": "",
+    "title": "",
+    "sticky": true,
+    "enabled": false
+   },
+   "max-map-height": 650,
+   "min-label-zoom": 1,
+   "symbol-opacity": 0.85,
+   "zoom-button-pos": "br",
+   "arrow-angle-type": "symmetric",
+   "text-annotations": [],
+   "range-annotations": [],
+   "mapViewCropPadding": 10,
+   "arrow-opposed-angle": 20,
+   "arrow-symmetric-angle": 65,
+   "symbol-color-negative": "#F76454",
+   "responsive-symbol-size": false
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 438,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {}
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-multiple-donuts": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "group": {
+    "num_slices": 5
+   },
+   "overlays": [],
+   "pie_size": {
+    "inside_labels": 75
+   },
+   "color_key": {
+    "stack": false,
+    "enabled": true,
+    "position": "left"
+   },
+   "base-color": 0,
+   "slice_order": "descending",
+   "show_percent": true,
+   "inside_labels": {
+    "enabled": true
+   },
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {}
+   },
+   "outside_labels": {
+    "enabled": false
+   },
+   "color-by-column": false,
+   "donut_hole_size": 50,
+   "small_multiples": {
+    "group_value_label": {
+     "type": "total",
+     "enabled": false,
+     "single_selected_row": 0
+    },
+    "min_col_grid_width": 120
+   },
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "label_text_slices": true,
+   "range-annotations": [],
+   "donut_center_label": {
+    "type": "total",
+    "enabled": false,
+    "single_selected_row": 0
+   },
+   "value-label-format": "0,0.[00]"
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 244,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 175
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-multiple-pies": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "group": {
+    "num_slices": 5
+   },
+   "overlays": [],
+   "pie_size": {
+    "inside_labels": 75
+   },
+   "color_key": {
+    "stack": false,
+    "enabled": true,
+    "position": "left"
+   },
+   "base-color": 0,
+   "slice_order": "descending",
+   "show_percent": true,
+   "inside_labels": {
+    "enabled": true
+   },
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {}
+   },
+   "outside_labels": {
+    "enabled": false
+   },
+   "color-by-column": false,
+   "small_multiples": {
+    "group_value_label": {
+     "type": "total",
+     "enabled": false,
+     "single_selected_row": 0
+    },
+    "min_col_grid_width": 120
+   },
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "label_text_slices": true,
+   "range-annotations": [],
+   "donut_center_label": {
+    "type": "total",
+    "single_selected_row": 0
+   },
+   "value-label-format": "0,0.[00]"
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 244,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 175
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-pies": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "group": {
+    "num_slices": 5
+   },
+   "overlays": [],
+   "pie_size": {
+    "inside_labels": 75,
+    "outside_labels": 50
+   },
+   "color_key": {
+    "stack": false,
+    "enabled": true,
+    "position": "top",
+    "label_values": false
+   },
+   "base-color": 0,
+   "slice_order": "descending",
+   "show_percent": false,
+   "inside_labels": {
+    "enabled": true
+   },
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {}
+   },
+   "outside_labels": {
+    "edge": false,
+    "color": false,
+    "enabled": false
+   },
+   "color-by-column": false,
+   "small_multiples": {
+    "group_value_label": {
+     "single_selected_row": 0
+    }
+   },
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "label_text_slices": true,
+   "range-annotations": [],
+   "donut_center_label": {
+    "type": "total",
+    "single_selected_row": 0
+   },
+   "value-label-format": "0,0.[00]",
+   "label_values_slices": true
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 557,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 488
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-range-plot": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "overlays": [],
+   "base-color": 0,
+   "legendType": "labelFirstRange",
+   "range-ends": {
+    "shape": "circle",
+    "enabled": true
+   },
+   "sort-range": {
+    "by": "start",
+    "enabled": false
+   },
+   "base-color2": 3,
+   "range-color": "fixed",
+   "custom-range": [
+    "",
+    ""
+   ],
+   "range-extent": "nice",
+   "replace-flags": {
+    "style": "4x3",
+    "enabled": false
+   },
+   "reverse-order": false,
+   "tick-position": "bottom",
+   "chart-type-set": true,
+   "show-color-key": false,
+   "group-by-column": false,
+   "highlight-range": false,
+   "label-alignment": "left",
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "custom-grid-lines": "",
+   "date-label-format": "YYYY",
+   "fixed-range-color": "#cccccc",
+   "range-annotations": [],
+   "show-group-labels": true,
+   "show-value-labels": true,
+   "range-value-labels": "start",
+   "value-label-format": "0,0.[00]",
+   "valueLabelFormatPercentage": "0.[0]%"
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 175,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {}
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "d3-scatter-plot": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "size": "fixed",
+   "shape": "fixed",
+   "x-pos": "bottom",
+   "y-pos": "left",
+   "symbol": {},
+   "x-axis": {
+    "log": false,
+    "range": [
+     "",
+     ""
+    ],
+    "ticks": []
+   },
+   "y-axis": {
+    "log": false,
+    "range": [
+     "",
+     ""
+    ],
+    "ticks": []
+   },
+   "opacity": 1,
+   "tooltip": {
+    "body": "",
+    "title": "",
+    "sticky": false,
+    "enabled": true
+   },
+   "max-size": 10,
+   "outlines": false,
+   "overlays": [],
+   "x-format": "auto",
+   "y-format": "auto",
+   "add-labels": [],
+   "base-color": 0,
+   "fixed-size": 5,
+   "regression": false,
+   "auto-labels": true,
+   "custom-line": {
+    "pt-to": [
+     "",
+     ""
+    ],
+    "pt-from": [
+     "",
+     ""
+    ],
+    "unlimited": false
+   },
+   "custom-lines": "",
+   "fixed-symbol": "symbolCircle",
+   "label-format": "auto",
+   "x-grid-lines": "on",
+   "y-grid-lines": "on",
+   "color-outline": "#fff",
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "palette": [],
+    "categoryOrder": [],
+    "categoryLabels": {}
+   },
+   "plotHeightMode": "fixed",
+   "show-color-key": false,
+   "color-by-column": false,
+   "hover-highlight": true,
+   "legend-offset-x": 0,
+   "legend-offset-y": 0,
+   "plotHeightFixed": 300,
+   "plotHeightRatio": 0.5,
+   "show-size-legend": false,
+   "size-legend-type": "stacked",
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "highlight-labeled": true,
+   "range-annotations": [],
+   "regression-method": "linear",
+   "shape-size-version": 1,
+   "stack-color-legend": false,
+   "size-legend-position": "above",
+   "responsive-symbol-size": false,
+   "size-legend-title-width": 200,
+   "size-legend-label-format": "auto",
+   "size-legend-title-enabled": true,
+   "size-legend-label-position": "right",
+   "size-legend-title-position": "left",
+   "size-legend-values-setting": "auto"
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 389,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 320
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "election-donut-chart": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "group": {
+    "text": "",
+    "num_slices": 5
+   },
+   "overlays": [],
+   "color_key": {
+    "stack": false,
+    "enabled": false,
+    "label_values": false
+   },
+   "base-color": 0,
+   "sort-values": true,
+   "number-format": "0,0.[00]",
+   "chart-type-set": true,
+   "color-category": {
+    "map": {}
+   },
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "label_text_slices": true,
+   "range-annotations": [],
+   "label_values_slices": true
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 463,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {}
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "grouped-column-chart": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "sort-by": "first",
+   "overlays": [],
+   "color-key": true,
+   "base-color": 0,
+   "grid-lines": "show",
+   "sort-values": false,
+   "valueLabels": {
+    "show": "hover",
+    "format": "0,0.[00]",
+    "enabled": true,
+    "placement": "outside",
+    "preventOverlap": true
+   },
+   "yAxisLabels": {
+    "enabled": true,
+    "alignment": "left",
+    "placement": "outside"
+   },
+   "custom-range": [
+    "",
+    ""
+   ],
+   "custom-ticks": "",
+   "grid-lines-x": {
+    "type": "ticks",
+    "enabled": false
+   },
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "reverse-order": false,
+   "rotate-labels": "auto",
+   "y-grid-format": "0,0.[00]",
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {},
+    "excludeFromKey": []
+   },
+   "plotHeightMode": "fixed",
+   "series-padding": 60,
+   "show-color-key": false,
+   "xGridAlignment": "baseline",
+   "color-by-column": false,
+   "plotHeightFixed": 300,
+   "plotHeightRatio": 0.5,
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "range-annotations": [],
+   "stack-color-legend": false
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 445,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {}
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "locator-map": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "json": true
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "key": {
+    "items": [],
+    "style": "grid",
+    "title": "",
+    "enabled": false,
+    "position": "bottom",
+    "columnWidth": 200
+   },
+   "view": {
+    "zoom": 0,
+    "pitch": 0,
+    "center": [
+     0,
+     0
+    ],
+    "height": 75,
+    "offset": {
+     "x": 0,
+     "y": 0
+    },
+    "bearing": 0
+   },
+   "scale": false,
+   "style": "dw-light",
+   "locked": false,
+   "compass": false,
+   "miniMap": {
+    "opt": "globe",
+    "size": 165,
+    "label": "",
+    "bounds": {
+     "name": "",
+     "label": "",
+     "localname": "",
+     "admin_level": 100
+    },
+    "enabled": false,
+    "offsetX": 8,
+    "offsetY": 8,
+    "position": "bottom-right"
+   },
+   "mapLabel": true,
+   "scaleUnit": "metric",
+   "projection": "mercator",
+   "visibility": {
+    "green": true,
+    "roads": true,
+    "urban": true,
+    "water": true,
+    "building": true,
+    "glaciers": false,
+    "mountains": false,
+    "building3d": false,
+    "boundary_state": false,
+    "boundary_country": true
+   },
+   "defaultMapSize": 550,
+   "highlightRegion": false
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 519,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {}
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "multiple-columns": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "sort": {
+    "by": "end",
+    "enabled": false,
+    "reverse": false
+   },
+   "panels": {},
+   "x-grid": "off",
+   "y-grid": "on",
+   "overlays": [],
+   "base-color": 0,
+   "gridLayout": "fixedCount",
+   "highlights": [],
+   "bar-padding": 60,
+   "valueLabels": {
+    "enabled": false,
+    "placement": "outside",
+    "preventOverlap": true
+   },
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "reverse-order": false,
+   "rotate-labels": "auto",
+   "show-tooltips": true,
+   "x-grid-format": "auto",
+   "x-grid-labels": "on",
+   "y-grid-format": "auto",
+   "y-grid-labels": "inside",
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {},
+    "excludeFromKey": []
+   },
+   "custom-range-x": [
+    "",
+    ""
+   ],
+   "custom-range-y": [
+    "",
+    ""
+   ],
+   "custom-ticks-x": "",
+   "custom-ticks-y": "",
+   "show-color-key": false,
+   "xGridAlignment": "baseline",
+   "color-by-column": false,
+   "gridColumnCount": 4,
+   "colorPanelTitles": false,
+   "panelSortIndexes": {},
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "gridRowHeightMode": "fixed",
+   "range-annotations": [],
+   "gridColumnMinWidth": 200,
+   "gridRowHeightFixed": 140,
+   "gridRowHeightRatio": 1,
+   "independentYScales": {
+    "enabled": false,
+    "rounded": true
+   },
+   "stack-color-legend": false,
+   "y-grid-label-align": "left",
+   "syncMultipleTooltips": true,
+   "xGridLabelAllColumns": false,
+   "yGridLabelAllColumns": false,
+   "gridColumnCountMobile": 2
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 258,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 189
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "multiple-lines": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "sort": {
+    "by": "end",
+    "enabled": false,
+    "reverse": false
+   },
+   "lines": {},
+   "panels": {},
+   "x-grid": "off",
+   "y-grid": "on",
+   "scale-y": "linear",
+   "symbols": {
+    "on": "both",
+    "size": 3.5,
+    "shape": "circle",
+    "style": "fill",
+    "enabled": false,
+    "opacity": 1,
+    "onRepeatedLines": true
+   },
+   "areaFill": {
+    "to": "--zero-baseline--",
+    "enabled": false,
+    "opacity": 0.3,
+    "useLineColor": false,
+    "colorNegative": "#E31A1C",
+    "useMixedColors": false
+   },
+   "overlays": [],
+   "base-color": 0,
+   "gridLayout": "fixedCount",
+   "datasetType": "wide",
+   "interpolation": "linear",
+   "show-tooltips": true,
+   "x-grid-format": "auto",
+   "y-grid-format": "auto",
+   "y-grid-labels": "inside",
+   "chart-type-set": true,
+   "color-category": {
+    "map": {}
+   },
+   "custom-range-x": [
+    "",
+    ""
+   ],
+   "custom-range-y": [
+    "",
+    ""
+   ],
+   "custom-ticks-x": "",
+   "custom-ticks-y": "",
+   "gridColumnCount": 4,
+   "colorPanelTitles": false,
+   "panelSortIndexes": {},
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "gridRowHeightMode": "fixed",
+   "range-annotations": [],
+   "gridColumnMinWidth": 200,
+   "gridRowHeightFixed": 140,
+   "gridRowHeightRatio": 1,
+   "independentYScales": {
+    "enabled": false,
+    "rounded": true,
+    "extendToZero": false
+   },
+   "stack-color-legend": false,
+   "y-grid-label-align": "left",
+   "syncMultipleTooltips": true,
+   "xGridLabelAllColumns": false,
+   "yGridLabelAllColumns": false,
+   "gridColumnCountMobile": 2
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 268,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {}
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "stacked-column-chart": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "column-format": {},
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "sort-by": "first",
+   "category": "direct",
+   "overlays": [],
+   "normalize": false,
+   "base-color": 0,
+   "grid-lines": "show",
+   "bar-padding": 60,
+   "label-space": 30,
+   "sort-values": false,
+   "valueLabels": {
+    "show": "hover",
+    "enabled": true,
+    "placement": "outside",
+    "preventOverlap": true
+   },
+   "yAxisLabels": {
+    "enabled": true,
+    "alignment": "left",
+    "placement": "outside"
+   },
+   "connect-bars": false,
+   "custom-range": [
+    "",
+    ""
+   ],
+   "custom-ticks": "",
+   "grid-lines-x": {
+    "type": "ticks",
+    "enabled": false
+   },
+   "totalsLabels": false,
+   "negativeColor": {
+    "value": "#F76454",
+    "enabled": false
+   },
+   "reverse-order": false,
+   "rotate-labels": "auto",
+   "x-grid-format": "auto",
+   "y-grid-format": "0,0.[00]",
+   "categoryLabels": {
+    "enabled": true,
+    "position": "direct"
+   },
+   "chart-type-set": true,
+   "color-category": {
+    "map": {},
+    "categoryOrder": [],
+    "categoryLabels": {},
+    "excludeFromKey": []
+   },
+   "custom-range-x": [
+    "",
+    ""
+   ],
+   "custom-ticks-x": "",
+   "plotHeightMode": "fixed",
+   "show-color-key": false,
+   "xGridAlignment": "baseline",
+   "plotHeightFixed": 300,
+   "plotHeightRatio": 0.5,
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "range-annotations": [],
+   "stack-color-legend": false,
+   "reverse-color-legend": false
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 394,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 326
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ },
+ "tables": {
+  "data": {
+   "changes": [],
+   "transpose": false,
+   "vertical-header": true,
+   "horizontal-header": true,
+   "column-format": {},
+   "upload-method": "copy"
+  },
+  "describe": {
+   "source-name": "",
+   "source-url": "",
+   "intro": "",
+   "byline": "",
+   "aria-description": "",
+   "number-format": "-",
+   "number-divisor": 0,
+   "number-append": "",
+   "number-prepend": ""
+  },
+  "visualize": {
+   "dark-mode-invert": true,
+   "highlighted-series": [],
+   "highlighted-values": [],
+   "sharing": {
+    "enabled": false
+   },
+   "rows": {},
+   "header": {
+    "style": {
+     "bold": true,
+     "italic": false,
+     "fontSize": 1.1
+    },
+    "borderTop": "none",
+    "borderBottom": "2px",
+    "borderTopColor": "#333333",
+    "borderBottomColor": "#333333"
+   },
+   "legend": {
+    "size": 170,
+    "title": "",
+    "labels": "ranges",
+    "enabled": false,
+    "reverse": false,
+    "labelMax": "high",
+    "labelMin": "low",
+    "position": "above",
+    "hideItems": [],
+    "interactive": false,
+    "labelCenter": "medium",
+    "customLabels": [],
+    "titleEnabled": false
+   },
+   "columns": {},
+   "heatmap": {
+    "map": {},
+    "mode": "continuous",
+    "stops": "equidistant",
+    "colors": [],
+    "palette": 0,
+    "rangeMax": "",
+    "rangeMin": "",
+    "stopCount": 5,
+    "hideValues": false,
+    "customStops": [],
+    "rangeCenter": "",
+    "categoryOrder": [],
+    "interpolation": "equidistant",
+    "valueTooltips": false,
+    "categoryLabels": {}
+   },
+   "perPage": 20,
+   "striped": false,
+   "markdown": false,
+   "noHeader": false,
+   "overlays": [],
+   "showRank": false,
+   "sortTable": false,
+   "pagination": {
+    "enabled": true,
+    "position": "top"
+   },
+   "searchable": false,
+   "showHeader": true,
+   "compactMode": false,
+   "sortDirection": "desc",
+   "chart-type-set": true,
+   "mobileFallback": false,
+   "mergeEmptyCells": false,
+   "firstRowIsHeader": false,
+   "text-annotations": [],
+   "custom-area-fills": [],
+   "range-annotations": [],
+   "firstColumnIsSticky": false
+  },
+  "axes": {},
+  "publish": {
+   "embed-width": 600,
+   "embed-height": 302,
+   "blocks": {
+    "logo": {
+     "enabled": false
+    },
+    "embed": false,
+    "download-pdf": false,
+    "download-svg": false,
+    "get-the-data": true,
+    "download-image": false
+   },
+   "export-pdf": {},
+   "chart-height": 233
+  },
+  "annotate": {
+   "notes": ""
+  },
+  "custom": {}
+ }
+}

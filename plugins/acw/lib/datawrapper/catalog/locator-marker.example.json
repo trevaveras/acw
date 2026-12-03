@@ -1,0 +1,78 @@
+{
+ "markers": [
+  {
+   "name": "",
+   "id": "example",
+   "wikidata": "Q100",
+   "type": "point",
+   "icon": {
+    "horiz-adv-x": 1000,
+    "width": 1000,
+    "height": 700,
+    "id": "circle",
+    "path": "M1000 350C1000 217.39 947.32 90.21 853.55-3.55 759.79-97.32 632.61-150 500-150 367.39-150 240.21-97.32 146.45-3.55 52.68 90.21 0 217.39 0 350 0 482.61 52.68 609.79 146.45 703.55 240.21 797.32 367.39 850 500 850 632.61 850 759.79 797.32 853.55 703.55 947.32 609.79 1000 482.61 1000 350Z",
+    "text": {
+     "enabled": true
+    },
+    "enabled": true
+   },
+   "iconStroke": {
+    "enabled": false,
+    "opacity": 1,
+    "weight": "style0"
+   },
+   "iconBackground": {
+    "enabled": false,
+    "style": "circle"
+   },
+   "scale": 1,
+   "markerColor": "#333333",
+   "iconText": {
+    "content": ""
+   },
+   "anchor": "bottom-center",
+   "offsetY": 0,
+   "offsetX": 0,
+   "labelStyle": "plain",
+   "text": {
+    "bold": false,
+    "italic": false,
+    "uppercase": false,
+    "space": false,
+    "color": "#333333",
+    "fontSize": 14,
+    "halo": "#f2f3f0",
+    "enabled": true
+   },
+   "class": "",
+   "rotate": 0,
+   "visibility": {
+    "enabled": true,
+    "viewport": false
+   },
+   "locked": false,
+   "preset": "-",
+   "tooltip": {
+    "enabled": false,
+    "text": ""
+   },
+   "connectorLine": {
+    "enabled": false,
+    "arrowHead": "lines",
+    "type": "curveRight",
+    "targetPadding": 3,
+    "stroke": 1,
+    "lineLength": 0
+   },
+   "title": "Boston",
+   "coordinates": [
+    -71.0578303,
+    42.3588336
+   ],
+   "orgLatLng": [
+    -71.0578303,
+    42.3588336
+   ]
+  }
+ ]
+}

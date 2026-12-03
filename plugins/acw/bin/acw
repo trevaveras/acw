@@ -1,0 +1,4 @@
+#!/bin/sh
+# acw: Datawrapper charts from a chart workspace. Run "acw help".
+d=$(cd "$(dirname "$0")/.." && pwd)
+exec node --experimental-strip-types --no-warnings "$d/acw/acw.ts" "$@"

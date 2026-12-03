@@ -1,0 +1,13 @@
+{
+  "name": "auto-chart-wrapper",
+  "owner": { "name": "auto-chart wrapper" },
+  "description": "Claude Code plugins for auto-chart wrapper: build Datawrapper charts with Claude and keep them in sync with Word.",
+  "plugins": [
+    {
+      "name": "acw",
+      "source": "./plugins/acw",
+      "version": "0.1.0",
+      "description": "Build and revise Datawrapper charts with Claude; published versions flow to Word via auto-chart wrapper."
+    }
+  ]
+}
