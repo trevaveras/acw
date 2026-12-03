@@ -11,7 +11,7 @@
    ```json
    { "env": { "DATAWRAPPER_ACCESS_TOKEN": "paste-your-token-here" } }
    ```
-5. **Connect Word**: sign in to auto-chart wrapper and connect the same Datawrapper account. Charts you publish from here then appear in the Word add-in with their version history.
+5. **Connect Word**: sign in to auto-chart wrapper, connect the same Datawrapper account, and follow its *Turn on Word sync* step (one switch in Datawrapper's settings, for the workspace or team your charts are in; the page confirms when it works). Charts you publish from here then appear in the Word add-in with their version history.
 6. **Check**: ask Claude to "run acw doctor". You should see the acw version, Node ok and "Datawrapper ok".
 
 That's it. Ask for a chart in plain English, e.g. *"Make a line chart of median income from data/clean/income.csv with a title stating the trend"*, or *"Bring in Datawrapper chart dNDMe and add a note on Dover"*.
