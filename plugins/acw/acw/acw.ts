@@ -657,14 +657,18 @@ async function cmdNew(name: string, type: string, csvPath: string, title: string
     const basemap = opt("basemap");
     const boundaries = opt("boundaries");
     const key = opt("key");
-    if ((!basemap && !boundaries) || !key) {
+    // symbol maps are placed by latitude/longitude, so the region key only names the regions
+    const symbols = type === "d3-maps-symbols";
+    if ((!basemap && !boundaries) || (!key && !symbols)) {
       fail(`maps need --basemap=<id> --key=<attribute> (a Datawrapper basemap: acw basemaps <search>) or --boundaries=<file> --key=<property> (your own; acw boundaries <file> lists the properties)`);
     }
     if (boundaries) {
       const projection = opt("projection");
       if (projection && !normalizeProjection(projection)) fail(`--projection=${projection}: use one of ${PROJECTIONS.join(", ")}, or leave it out to have one chosen for the area`);
-      basemapFile = { file: relative(ROOT, resolve(boundaries)), key: key!, ...(projection ? { projection } : {}) };
-    } else settings.visualize = { basemap, "map-key-attr": key } as Metadata["visualize"];
+      const k = key ?? uniqueProperty(resolve(boundaries));
+      if (!k) fail(`no property of ${boundaries} is unique on every region; pass --key=<property> (acw boundaries ${boundaries} lists them)`);
+      basemapFile = { file: relative(ROOT, resolve(boundaries)), key: k!, ...(projection ? { projection } : {}) };
+    } else settings.visualize = { basemap, ...(key ? { "map-key-attr": key } : {}) } as Metadata["visualize"];
   }
   const chart: ChartFile = { name, id: null, type, title, data, ...(basemapFile ? { basemap: basemapFile } : {}), settings };
   const script = findScript(chart);
@@ -708,6 +712,15 @@ function cmdSettings(type: string, search?: string) {
     out(`${path}  default ${JSON.stringify(st.default ?? null).slice(0, 60)}${vals}${label ? `  · ${label}` : ""}`);
   }
   if (!n) out(`no settings for ${type} match "${search}" (try a shorter word; the editor's labels are searched too)`);
+}
+
+/** The first property with a different value on every region of a boundary file (a usable key). */
+function uniqueProperty(abs: string): string | undefined {
+  const parsed = JSON.parse(readFileSync(abs, "utf8")) as GeoJsonFeatureCollection | TopoJson;
+  const feats = parsed.type === "Topology" ? Object.values(parsed.objects)[0]?.geometries ?? [] : parsed.features;
+  const props = (feats as { properties?: Record<string, Json> | null }[]).map((f) => f.properties ?? {});
+  const names = [...new Set(props.flatMap((p) => Object.keys(p)))];
+  return names.find((n) => new Set(props.map((p) => p[n]).filter((v) => v !== undefined && v !== null && v !== "").map(String)).size === props.length);
 }
 
 /** What's in a boundary file, which property can be the key, and how it would be prepared. */

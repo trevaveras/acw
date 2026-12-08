@@ -178,6 +178,17 @@ export async function useCustomBasemap(
 // ---------------------------------------------------------------------------------------------
 // Preparing real boundary files (Census, state GIS offices, shapefile exports) for upload.
 
+/** Datawrapper's default sequential colour scale for choropleths (green to blue); symbol maps start with none (grey). */
+export const MAP_COLORS = [
+  { color: "#f0f9e8", position: 0 },
+  { color: "#b6e3bb", position: 1 / 6 },
+  { color: "#75c8c5", position: 2 / 6 },
+  { color: "#4ba8c9", position: 3 / 6 },
+  { color: "#2989bd", position: 4 / 6 },
+  { color: "#0a6aad", position: 5 / 6 },
+  { color: "#254b8c", position: 1 },
+];
+
 /** Default size target for an uploaded basemap: small enough to load fast and render crisply in Word. */
 export const BASEMAP_MAX_BYTES = 400_000;
 

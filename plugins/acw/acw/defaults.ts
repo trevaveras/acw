@@ -160,6 +160,7 @@ export function inferFormats(csv: string, hint = "", type = ""): Inferred {
  * isn't an uncertainty column.
  */
 export function mapAxes(type: string, csv: string): Inferred {
+  if (type === "d3-maps-symbols") return symbolAxes(csv);
   if (type !== "d3-maps-choropleth") return { settings: {}, notes: [] };
   const [header = [], ...body] = parseCsv(csv);
   const value = header.find((col, j) => {
@@ -181,4 +182,32 @@ export function typeDefaults(type: string, rowCount: number): Inferred {
   if (type === "column-chart") return { settings: { visualize: { valueLabels: { enabled: true, show: "always" } } }, notes: ["value labels: always shown"] };
   if (type === "d3-bars") return { settings: { visualize: { "show-value-labels": true } }, notes: ["value labels: shown"] };
   return { settings: {}, notes: [] };
+}
+
+const LAT = /^(lat|latitude|y)$|^lat[_ ]|latitude/i;
+const LON = /^(lon|lng|long|longitude|x)$|^(lon|lng|long)[_ ]|longitude/i;
+const UNCERTAIN = /±|margin of error|\bmoe\b|standard error|\bse\b|confidence/i;
+
+/**
+ * Symbol maps place each row by latitude and longitude columns (required; Datawrapper has no region
+ * key for them), size by `axes.area` (with visualize.size "dynamic") and colour by `axes.values`.
+ * Sized by the first numeric column that isn't a coordinate or an uncertainty column; labelled by the
+ * first text column.
+ */
+function symbolAxes(csv: string): Inferred {
+  const [header = [], ...body] = parseCsv(csv);
+  const numeric = (j: number) => {
+    const vals = body.map((r) => num(r[j] ?? "")).filter((v): v is number => v !== null);
+    return vals.length > 0 && !vals.some((v) => Number.isNaN(v));
+  };
+  const lat = header.find((c, j) => LAT.test(c.trim()) && numeric(j));
+  const lon = header.find((c, j) => LON.test(c.trim()) && numeric(j));
+  if (!lat || !lon) return { settings: {}, notes: ["symbol map: no latitude/longitude columns found; symbol maps need both (add them in the script, e.g. region centres)"] };
+  const area = header.find((c, j) => c !== lat && c !== lon && !UNCERTAIN.test(c) && numeric(j));
+  const label = header.find((c, j) => c !== lat && c !== lon && !numeric(j));
+  const axes: Settings = { lat, lon, ...(area ? { area } : {}), ...(label ? { labels: label } : {}) };
+  const notes = [`symbol map: placed by "${lat}" / "${lon}"${area ? `, sized by "${area}"` : ""}${label ? `, labelled "${label}"` : ""}`];
+  // sized symbols mean nothing without a size legend (off by Datawrapper's default)
+  if (area) notes.push("symbol map: size legend shown");
+  return { settings: { axes, ...(area ? { visualize: { size: "dynamic", legends: { size: { enabled: true } } } } : {}) }, notes };
 }

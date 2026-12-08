@@ -5,7 +5,7 @@
 
 import type { DwApi, DwChartInfo, Json } from "./api.ts";
 import { firstColumnIsYears } from "./charts.ts";
-import { basemapKeyValues, unmatchedKeys, type TopoJson } from "./basemap.ts";
+import { basemapKeyValues, MAP_COLORS, unmatchedKeys, type TopoJson } from "./basemap.ts";
 
 const CATEGORY_AXIS = /^(d3-bars|d3-bars-|column-chart|grouped-column-chart|stacked-column-chart|d3-dot-plot|d3-range-plot|d3-arrow-plot)/;
 
@@ -125,8 +125,58 @@ export async function checkChart(api: DwApi, chart: DwChartInfo, csv: string): P
     issues.push("Long category names on many columns will be rotated or cut; consider a bar chart (d3-bars) for long labels.");
   }
 
+  // symbol maps: every row needs a position, in degrees, on the map
+  if (chart.type === "d3-maps-symbols") {
+    const axes = (chart.metadata.axes ?? {}) as Record<string, Json>;
+    const latI = typeof axes.lat === "string" ? header.indexOf(axes.lat) : -1;
+    const lonI = typeof axes.lon === "string" ? header.indexOf(axes.lon) : -1;
+    if (latI < 0 || lonI < 0) {
+      issues.push(`Symbol maps place each row by latitude and longitude: set axes.lat and axes.lon to those columns (${latI < 0 ? "lat" : "lon"} is ${latI < 0 && typeof axes.lat === "string" ? `"${axes.lat}", which isn't in the data` : "missing"}).`);
+    } else {
+      const coord = (c: string | undefined) => (c === undefined || c.trim() === "" ? NaN : Number(c)); // "" isn't 0
+      const pts = rows.map((r) => [coord(r[lonI]), coord(r[latI])]);
+      const bad = pts.filter(([x, y]) => !Number.isFinite(x) || !Number.isFinite(y)).length;
+      const ok = pts.filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
+      if (bad) issues.push(`${bad} of ${rows.length} rows have no usable latitude/longitude and won't be drawn.`);
+      if (ok.some(([, y]) => Math.abs(y) > 90) && ok.every(([x]) => Math.abs(x) <= 90)) {
+        issues.push(`Latitude values above 90: the lat and lon columns look swapped (axes.lat should be the north-south one, -90 to 90).`);
+      } else if (ok.some(([x, y]) => Math.abs(x) > 180 || Math.abs(y) > 90)) {
+        issues.push("Some coordinates aren't in degrees (latitude -90 to 90, longitude -180 to 180): convert projected coordinates to WGS 84 in the script.");
+      }
+      // coloured by a number with no colour scale: Datawrapper draws them in shades of grey
+      const valI = typeof axes.values === "string" ? header.indexOf(axes.values) : -1;
+      const colors = (v.colorscale as Record<string, Json> | undefined)?.colors;
+      if (valI >= 0 && rows.some((r) => Number.isFinite(Number(r[valI]))) && (!Array.isArray(colors) || colors.length === 0)) {
+        issues.push(`Symbols are coloured by "${axes.values}" but there's no colour scale, so they come out grey. Set visualize.colorscale.colors, e.g. Datawrapper's choropleth scale: ${JSON.stringify(MAP_COLORS.map((c) => ({ color: c.color, position: Math.round(c.position * 1000) / 1000 })))}.`);
+      }
+      // off the map: points outside an uploaded basemap's extent
+      if (v.basemap === "custom_upload" && ok.length) {
+        try {
+          const topo = JSON.parse(await api.getAsset(chart.id, `${chart.id}.map.json`)) as TopoJson;
+          const [w, s, e, n] = topo.bbox ?? [];
+          if ([w, s, e, n].every(Number.isFinite)) {
+            const padX = (e - w) * 0.02, padY = (n - s) * 0.02;
+            const out = ([x, y]: number[]) => x < w - padX || x > e + padX || y < s - padY || y > n + padY;
+            const outside = ok.filter(out);
+            if (outside.length) {
+              const swapped = outside.filter(([x, y]) => !out([y, x])).length;
+              issues.push(
+                swapped === outside.length
+                  ? `${outside.length} of ${ok.length} symbols fall off the map, but would land on it with latitude and longitude swapped: check axes.lat (north-south) and axes.lon.`
+                  : `${outside.length} of ${ok.length} symbols are outside the basemap's area and fall off the map.`,
+              );
+            }
+          }
+        } catch {
+          /* basemap unavailable: skip */
+        }
+      }
+    }
+  }
+
   // maps: data rows that match no region of the basemap (built-in or uploaded)
-  if ((chart.type === "d3-maps-choropleth" || chart.type === "d3-maps-symbols") && typeof v.basemap === "string" && typeof v["map-key-attr"] === "string") {
+  // (symbol maps are placed by coordinates, not keys)
+  if (chart.type === "d3-maps-choropleth" && typeof v.basemap === "string" && typeof v["map-key-attr"] === "string") {
     const keyCol = (chart.metadata.axes as Record<string, Json> | undefined)?.keys;
     const idx = typeof keyCol === "string" ? header.indexOf(keyCol) : 0;
     const keyAttr = v["map-key-attr"];
