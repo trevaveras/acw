@@ -5,5 +5,6 @@ export * from "./validate.ts";
 export * from "./charts.ts";
 export * from "./publish.ts";
 export * from "./basemap.ts";
+export * from "./locator.ts";
 export * from "./recipe.ts";
 export * from "./checks.ts";

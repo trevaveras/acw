@@ -14,7 +14,7 @@ Datawrapper charts built from data and code in this folder, with Claude. Analyst
 When the analyst names a CSV in `data/clean/` (or one clearly fits), the data is ready: **don't rerun its script or re-inspect the data** unless asked. Glance at the header (`head -3`), pick the type, write a finding-style title, then put the draft up at once:
 
 ```sh
-acw new <name> <type> data/clean/<file>.csv "<title>"        # maps: --basemap=<id> --key=<attr>, or your own: --boundaries=<file> --key=<property>
+acw new <name> <type> data/clean/<file>.csv "<title>"        # maps: --basemap=<id> --key=<attr>, or your own: --boundaries=<file> --key=<property>; locator-map: data is a .geojson (or CSV of points)
 ```
 
 That writes `charts/<name>.chart.json` and creates the draft in Datawrapper (editor link in the output) in a few seconds, with the **source** (from the script's "Source:" header), **number formats** (%, $, thousands), **value labels** and hidden uncertainty columns already filled in. It prints each guess: fix only what's wrong or missing (e.g. a description, a highlight, a sort), using the Edit tool on the chart file (not Python), then one `acw apply` (which saves the preview; look at it for layout). After the preview, fix only real problems (overlapping or cut-off text, wrong data, an unreadable legend); further polish (tooltips, annotations, highlights) only when the analyst asks. Aim for: draft in your first two or three steps, finished in one more apply.

@@ -6,10 +6,11 @@
 import type { DwApi, DwChartInfo, Json } from "./api.ts";
 import { firstColumnIsYears } from "./charts.ts";
 import { basemapKeyValues, MAP_COLORS, unmatchedKeys, type TopoJson } from "./basemap.ts";
+import { markersOutsideView, type Marker } from "./locator.ts";
 
 const CATEGORY_AXIS = /^(d3-bars|d3-bars-|column-chart|grouped-column-chart|stacked-column-chart|d3-dot-plot|d3-range-plot|d3-arrow-plot)/;
 
-function parseCsv(csv: string): { header: string[]; rows: string[][] } {
+export function parseCsv(csv: string): { header: string[]; rows: string[][] } {
   const lines = csv.trim().split(/\r?\n/).filter(Boolean);
   const split = (l: string) => {
     const out: string[] = [];
@@ -43,6 +44,7 @@ const num = (s: string | undefined) => {
 };
 
 export async function checkChart(api: DwApi, chart: DwChartInfo, csv: string): Promise<string[]> {
+  if (chart.type === "locator-map") return locatorChecks(chart, csv);
   const issues: string[] = [];
   const { header, rows } = parseCsv(csv);
   if (!rows.length) return ["The chart has no data rows."];
@@ -219,5 +221,26 @@ export async function checkChart(api: DwApi, chart: DwChartInfo, csv: string): P
       /* basemap keys unavailable: skip */
     }
   }
+  return issues;
+}
+
+/** Locator maps: their data is marker JSON ({"markers": [...]}), and what matters is that the view shows them. */
+function locatorChecks(chart: DwChartInfo, data: string): string[] {
+  let markers: Marker[] = [];
+  try {
+    markers = (JSON.parse(data || "{}") as { markers?: Marker[] }).markers ?? [];
+  } catch {
+    return ["The locator map's data isn't marker JSON."];
+  }
+  if (!markers.length) return ["The locator map has no markers."];
+  const issues: string[] = [];
+  const view = ((chart.metadata.visualize ?? {}) as Record<string, Json>).view as { zoom?: number; center?: number[]; fit?: Record<string, number[]> } | undefined;
+  if (!view?.fit && (view?.zoom ?? 0) === 0 && (view?.center ?? [0, 0]).every((c) => c === 0)) {
+    issues.push("The map shows the whole world (no view set), so the markers are tiny. Set visualize.view (acw frames it around the markers when the chart file has none; the toolkit's frameMarkers() computes one).");
+  }
+  const outside = markersOutsideView(markers, view);
+  if (outside.length) issues.push(`${outside.length} of ${markers.length} markers are partly or wholly outside the view and get cut off: ${outside.slice(0, 5).join(", ")}. Widen visualize.view (or drop it from the chart file to have it framed automatically).`);
+  const untitled = markers.filter((m) => m.type === "point" && !String(m.title ?? "").trim()).length;
+  if (untitled) issues.push(`${untitled} point marker(s) have no label (fine for plain dots; otherwise give each a "title" or "name" property, or a text column).`);
   return issues;
 }

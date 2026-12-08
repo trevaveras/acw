@@ -5,7 +5,8 @@
 //   acw new <name> <type> <csv> "<title>" start a chart from a ready CSV and put the draft in Datawrapper,
 //                                         with source, number formats and value labels inferred (--bare: none);
 //                                         maps: --basemap=<id> --key=<attr> (Datawrapper's), or
-//                                         --boundaries=<file> --key=<property> (your own). Refine the file, then apply
+//                                         --boundaries=<file> --key=<property> (your own); locator-map: the data is
+//                                         GeoJSON (points, areas, lines) or a CSV of points. Refine the file, then apply
 //   acw apply  charts/<name>.chart.json   create or update the chart (checks, read-back, preview;
 //                                         --no-preview skips the image)
 //   acw check  charts/<name>.chart.json   validate without changing anything
@@ -45,6 +46,10 @@ import {
   DwApiError,
   editorDefaultsFor,
   firstColumnIsYears,
+  frameMarkers,
+  LocatorError,
+  markersFromCsv,
+  markersFromGeoJson,
   prepareBasemap,
   normalizeProjection,
   projectionWarning,
@@ -65,6 +70,8 @@ import {
   type DwChartInfo,
   type GeoJsonFeatureCollection,
   type Json,
+  type Marker,
+  type MarkersReport,
   type Metadata,
   type TopoJson,
 } from "../lib/datawrapper/toolkit/index.ts";
@@ -111,7 +118,7 @@ interface ChartFile {
   id: string | null;
   type: string;
   title: string;
-  /** CSV file, relative to this folder */
+  /** CSV file, relative to this folder (locator-map: GeoJSON of points/areas/lines, a CSV of points, or {"markers": [...]}) */
   data: string;
   /** the script in analysis/ that writes `data` (found automatically when it names the file) */
   script?: string;
@@ -210,14 +217,14 @@ function findScript(chart: ChartFile): string | null {
     .filter((f) => readFileSync(join(dir, f), "utf8").includes(name));
   if (hits.length === 1) return `analysis/${hits[0]}`;
   // several scripts mention it (one writes it, others read it): the one named like the CSV writes it
-  const stem = name.replace(/\.csv$/, "");
+  const stem = name.replace(/\.(csv|geojson|json)$/, "");
   const named = hits.filter((f) => f.replace(/\.[^.]+$/, "") === stem);
   if (named.length === 1) return `analysis/${named[0]}`;
   // …or the one whose line naming it is an output (OUT = …, to_csv, write.csv, open(…, "w"))
   const writes = hits.filter((f) =>
     readFileSync(join(dir, f), "utf8")
       .split("\n")
-      .some((l) => l.includes(name) && /\bOUT|output|to_csv|write[._]?csv|write\(|["']w["']/i.test(l)),
+      .some((l) => l.includes(name) && /\bOUT|output|to_csv|to_file|write[._]?csv|write\(|["']w["']/i.test(l)),
   );
   return writes.length === 1 ? `analysis/${writes[0]}` : null;
 }
@@ -345,10 +352,36 @@ function save(file: string, chart: ChartFile) {
   writeFileSync(file, JSON.stringify(chart, null, 2) + "\n");
 }
 
+/**
+ * The chart's data as sent to Datawrapper: the CSV, or for a locator map the marker JSON
+ * ({"markers": [...]}) built from the data file. Same input, same text, so change detection works.
+ */
 function readCsv(chart: ChartFile): string {
   const p = resolve(ROOT, chart.data);
   if (!existsSync(p)) fail(`data file ${chart.data} not found (run the analysis script that writes it?)`);
-  return readFileSync(p, "utf8").replace(/\r\n/g, "\n");
+  const text = readFileSync(p, "utf8").replace(/\r\n/g, "\n");
+  return chart.type === "locator-map" ? JSON.stringify({ markers: locatorMarkers(chart, text).markers }) : text;
+}
+
+const markerCache = new Map<string, { markers: Marker[]; report: MarkersReport | null }>();
+/** Locator-map markers from the data file: GeoJSON, a CSV of points, or saved markers ({"markers": [...]}, from acw pull). */
+function locatorMarkers(chart: ChartFile, text?: string): { markers: Marker[]; report: MarkersReport | null } {
+  const hit = markerCache.get(chart.data);
+  if (hit) return hit;
+  text ??= readFileSync(resolve(ROOT, chart.data), "utf8").replace(/\r\n/g, "\n");
+  let r: { markers: Marker[]; report: MarkersReport | null };
+  try {
+    if (/\.csv$/i.test(chart.data)) r = markersFromCsv(text);
+    else {
+      const parsed = JSON.parse(text) as { markers?: Marker[] };
+      r = Array.isArray(parsed.markers) ? { markers: parsed.markers, report: null } : markersFromGeoJson(parsed);
+    }
+  } catch (e) {
+    if (e instanceof LocatorError || e instanceof SyntaxError) fail(`${chart.data}: ${e.message}`);
+    throw e;
+  }
+  markerCache.set(chart.data, r!);
+  return r!;
 }
 
 /** The chart file's own settings plus its notes/ranges (what gets validated; the template is trusted). */
@@ -372,6 +405,11 @@ function desiredMetadata(chart: ChartFile, csv: string, withTemplate = true): Me
     ...(chart.notes ? { "text-annotations": notes } : {}),
     ...(chart.ranges ? { "range-annotations": ranges } : {}),
   };
+  // a locator map with no view of its own is framed around its markers (Datawrapper would show the whole world)
+  if (chart.type === "locator-map" && !(s.visualize as Record<string, Json> | undefined)?.view) {
+    const view = frameMarkers(locatorMarkers(chart).markers);
+    if (view) (visualize as Record<string, Json>).view = view as unknown as Json;
+  }
   const own = { ...s, visualize } as Metadata;
   return withTemplate ? templateFor(chart.type, own) : own;
 }
@@ -436,6 +474,9 @@ async function cmdCheck(arg: string) {
   if (!r.ok) process.exit(1);
 }
 
+/** Locator maps take their markers as JSON; every other type takes CSV. */
+const dataFor = (chart: ChartFile, text: string) => (chart.type === "locator-map" ? { jsonData: JSON.parse(text) as unknown } : { data: text });
+
 async function cmdApply(arg: string, flags: Set<string>) {
   const t0 = Date.now();
   const { file, chart } = load(arg);
@@ -471,9 +512,9 @@ async function cmdApply(arg: string, flags: Set<string>) {
       await a.putAsset(id, `${id}.map.json`, map.json);
       uploaded = true;
     }
-    await updateChart(a, id, { title: chart.title, type: chart.type, language: chart.language, theme: chart.theme, metadata, data: csv, strict: false });
+    await updateChart(a, id, { title: chart.title, type: chart.type, language: chart.language, theme: chart.theme, metadata, ...dataFor(chart, csv), strict: false });
   } else {
-    const r = await createChart(a, { type: chart.type, title: chart.title, language: chart.language, theme: chart.theme, metadata, data: csv, strict: false });
+    const r = await createChart(a, { type: chart.type, title: chart.title, language: chart.language, theme: chart.theme, metadata, ...dataFor(chart, csv), strict: false });
     id = r.chart.id;
     if (map) {
       await a.putAsset(id, `${id}.map.json`, map.json);
@@ -505,6 +546,15 @@ async function cmdApply(arg: string, flags: Set<string>) {
     if (r.noGeometry) out(`  - ${r.noGeometry} feature(s) without a shape were left out`);
     if (r.duplicateKeys.length) out(`  - ${r.duplicateKeys.length} key value(s) are used by more than one region (they share one data value): ${r.duplicateKeys.slice(0, 5).join(", ")}`);
   }
+  if (chart.type === "locator-map") {
+    const { markers, report } = locatorMarkers(chart);
+    const own = (chart.settings.visualize as Record<string, Json> | undefined)?.view;
+    out(
+      `markers: ${report ? `${report.points} point(s), ${report.areas} area(s), ${report.lines} line(s)` : `${markers.length} from ${chart.data}`}, ${kb(Buffer.byteLength(csv))}; view: ${own ? "set in the chart file" : "framed around the markers"}`,
+    );
+    for (const s of report?.skipped.slice(0, 5) ?? []) out(`  - left out: ${s}`);
+    if (Buffer.byteLength(csv) > 2_000_000) out(`  - the markers are large (${kb(Buffer.byteLength(csv))}): simplify the shapes in the script (e.g. gdf.simplify(0.001)) so the map loads quickly`);
+  }
   out(`checks: ${checks.length ? "" : "ok"}`);
   for (const c of checks) out(`  - ${c}`);
   if (notStored.length) out(`not stored as sent: ${notStored.join(", ")}`);
@@ -519,7 +569,8 @@ async function cmdPull(id: string, name?: string) {
   const [c, csv] = await Promise.all([a.getChart(id), a.getData(id)]);
   const slug = name ?? (c.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || id.toLowerCase());
   const file = join(CHARTS, `${slug}.chart.json`);
-  const dataPath = join("data", "clean", `${slug}.csv`);
+  // a locator map's data is its markers (JSON), kept as-is; its view stays in the settings
+  const dataPath = join("data", "clean", c.type === "locator-map" ? `${slug}.markers.json` : `${slug}.csv`);
   const settings = settingsDiff(c.metadata, editorDefaultsFor(c.type) ?? {});
   delete settings.custom;
   // an uploaded basemap comes into the folder as a boundary file, referenced by "basemap"
@@ -682,7 +733,9 @@ async function cmdNew(name: string, type: string, csvPath: string, title: string
       chart.settings = deepMerge(chart.settings, { describe: { "source-name": src.name, ...(src.url ? { "source-url": src.url } : {}) } } as Metadata) as Metadata;
       notes.push(`source: ${src.name}${src.url ? ` (${src.url})` : ""}  [from ${src.from}]`);
     } else notes.push(`source: none found; add "Source: …" to the script's header, or set describe.source-name`);
-    for (const inf of [inferFormats(csv, `${title} ${data}`, type), typeDefaults(type, csv.trim().split("\n").length - 1), mapAxes(type, csv)]) {
+    const infer = type === "locator-map" ? [] : [inferFormats(csv, `${title} ${data}`, type), typeDefaults(type, csv.trim().split("\n").length - 1), mapAxes(type, csv)];
+    if (type === "locator-map") notes.push("view: framed around the markers at every apply (set visualize.view in the chart file to fix your own)");
+    for (const inf of infer) {
       chart.settings = deepMerge(chart.settings, inf.settings as Metadata) as Metadata;
       notes.push(...inf.notes);
     }
