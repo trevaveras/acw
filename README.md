@@ -8,7 +8,7 @@ recorded by auto-chart wrapper, with every version kept in sync with Word.
 In Claude Code (2.1.275 or later):
 
 ```
-/plugin install acw --marketplace trevaveras/acw-plugin
+/plugin install acw --marketplace trevaveras/acw
 ```
 
 Then run `/acw:new-workspace` to make a folder for your charts, and follow its `SETUP.md`
