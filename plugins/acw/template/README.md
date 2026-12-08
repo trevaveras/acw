@@ -21,7 +21,8 @@ acw apply  charts/<name>.chart.json   create or update the chart: checks every s
 acw check  charts/<name>.chart.json   validate without changing anything
 acw pull   <chart id> [name]          bring an existing Datawrapper chart into this folder
 acw preview <name>                    save a fresh preview
-acw publish <name> --confirm          publish (you're asked to approve)
+acw publish <name> --confirm          publish (you're asked to approve); records it for Word
+acw record <name>                     record the published version for Word, if publish couldn't
 acw list | doctor
 ```
 

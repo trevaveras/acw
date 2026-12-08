@@ -11,7 +11,10 @@
 //   acw pull   <chart id> [name]          bring an existing Datawrapper chart into this folder
 //   acw preview <name>                    save a fresh preview image
 //   acw publish <name> --confirm          publish committed, pushed work (the safety hook asks first); records
-//                                         the commit, script, data and inputs. --dry-run: check and show only
+//                                         the commit, script, data and inputs, then records the version in the
+//                                         app's history for Word. --dry-run: check and show only
+//   acw record <name>                     record the chart's published version in the app's history (if
+//                                         acw publish couldn't reach the app)
 //   acw settings <type> [search]          setting names for a chart type, with defaults, values and labels
 //   acw basemaps <search>                 map basemaps (id, label, key attributes) for choropleth/symbol maps
 //   acw list                              charts in this folder
@@ -127,6 +130,35 @@ function api(): Api {
   const token = process.env.DATAWRAPPER_ACCESS_TOKEN;
   if (!token) fail("DATAWRAPPER_ACCESS_TOKEN is not set. See SETUP.md.");
   return dwApi(token!);
+}
+
+/** The auto-chart wrapper app, which keeps every published version for Word. */
+const APP_URL = (process.env.ACW_APP_URL || "https://auto-chart-wrapper.vercel.app").replace(/\/$/, "");
+
+/**
+ * Tells the app a version was just published, so it's recorded even if the Datawrapper webhook is
+ * off or misses it (Datawrapper keeps no list of past versions: a missed one can't be fetched later).
+ * The Datawrapper token proves which account is asking; the app never stores it.
+ */
+async function recordInApp(id: string, version: number): Promise<{ ok: boolean; message: string }> {
+  const token = process.env.DATAWRAPPER_ACCESS_TOKEN!;
+  try {
+    const res = await fetch(`${APP_URL}/api/datawrapper/published`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ id, version }),
+      signal: AbortSignal.timeout(90_000),
+    });
+    const body = (await res.json().catch(() => ({}))) as { error?: string; results?: { status: string; detail: string | null }[] };
+    if (!res.ok) {
+      const why = body.error ?? body.results?.find((r) => r.status === "failed")?.detail ?? `HTTP ${res.status}`;
+      return { ok: false, message: why };
+    }
+    const status = body.results?.[0]?.status ?? "recorded";
+    return { ok: true, message: status === "superseded" ? `version ${version} was already replaced by a later publish` : `version ${version} is in the history for Word` };
+  } catch (e) {
+    return { ok: false, message: `couldn't reach ${APP_URL} (${(e as Error).message})` };
+  }
 }
 
 function gitCommit(): string | null {
@@ -482,6 +514,22 @@ async function cmdPublish(arg: string, flags: Set<string>) {
   log(chart, { action: "publish", id: chart.id, version: r.version, commit: prov.commit, script: prov.script, scriptBlob: prov.scriptBlob });
   out(`published ${chart.name} (${chart.id}) as version ${r.version}: ${r.url}`);
   out(`recorded: ${prov.script} at commit ${prov.commit!.slice(0, 7)}${prov.inputs.length ? `, ${prov.inputs.length} input file(s) fingerprinted` : ""}`);
+  const rec = await recordInApp(chart.id!, r.version);
+  if (rec.ok) out(`history: ${rec.message}`);
+  else {
+    out(`warning: published, but not yet recorded in the history for Word: ${rec.message}`);
+    out(`  If the Datawrapper webhook is on it will record it. Otherwise run "acw record ${chart.name}" now, before publishing this chart again.`);
+  }
+}
+
+async function cmdRecord(arg: string) {
+  const { chart } = load(arg);
+  if (!chart.id) fail(`${chart.name} hasn't been applied yet`);
+  const live = await api().getChart(chart.id!);
+  if (!live.publicVersion) fail(`${chart.name} (${chart.id}) isn't published`);
+  const rec = await recordInApp(chart.id!, live.publicVersion);
+  if (!rec.ok) fail(`couldn't record ${chart.name} v${live.publicVersion}: ${rec.message}`);
+  out(`${chart.name} (${chart.id}): ${rec.message}`);
 }
 
 async function cmdNew(name: string, type: string, csvPath: string, title: string) {
@@ -577,6 +625,15 @@ async function cmdDoctor() {
   } catch (e) {
     out(`Datawrapper token rejected (${(e as Error).message.slice(0, 80)})`);
   }
+  try {
+    const res = await fetch(`${APP_URL}/api/datawrapper/published`, { headers: { authorization: `Bearer ${process.env.DATAWRAPPER_ACCESS_TOKEN}` }, signal: AbortSignal.timeout(20_000) });
+    const body = (await res.json().catch(() => ({}))) as { connected?: boolean; settings?: string; error?: string };
+    if (body.connected) out(`history for Word ok: this Datawrapper account is connected to ${APP_URL}`);
+    else if (res.ok) out(`history for Word: this Datawrapper account isn't connected yet; connect it at ${body.settings ?? `${APP_URL}/settings`} so published versions reach Word`);
+    else out(`history for Word: couldn't check (${body.error ?? `HTTP ${res.status}`})`);
+  } catch (e) {
+    out(`history for Word: couldn't reach ${APP_URL} (${(e as Error).message.slice(0, 80)})`);
+  }
 }
 
 function cmdInit(target: string) {
@@ -633,6 +690,7 @@ const commands: Record<string, () => unknown> = {
   pull: () => cmdPull(args[0], args[1]),
   preview: () => cmdPreview(args[0] ?? fail("usage: acw preview <name>")),
   publish: () => cmdPublish(args[0] ?? fail("usage: acw publish <name> --confirm"), flags),
+  record: () => cmdRecord(args[0] ?? fail("usage: acw record <name>")),
   new: () => (args.length < 4 ? fail('usage: acw new <name> <type> <csv> "<title>"') : cmdNew(args[0], args[1], args[2], args[3])),
   settings: () => cmdSettings(args[0] ?? fail("usage: acw settings <type> [search]"), args.slice(1).join(" ") || undefined),
   basemaps: () => cmdBasemaps(args.join(" ") || fail("usage: acw basemaps <search>")),
