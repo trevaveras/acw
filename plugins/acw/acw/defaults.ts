@@ -173,7 +173,48 @@ export function mapAxes(type: string, csv: string): Inferred {
   const keyText: Settings = idDigits ? { data: { "column-format": { [header[0]]: { type: "text" } } } } : {};
   const notes = idDigits ? [`map: "${header[0]}" holds codes, so it's read as text (as numbers they'd match no region)`] : [];
   if (!value) return { settings: keyText, notes: [...notes, `map: no numeric column to colour by; set axes.values`] };
-  return { settings: { ...keyText, axes: { keys: header[0], values: value } }, notes: [`map: regions matched by "${header[0]}", coloured by "${value}"`, ...notes] };
+  // the default tooltip title is the key column: a code (GEOID) when the key is digits, so name the region instead
+  const isText = (v: string) => v.trim() !== "" && !Number.isFinite(num(v) ?? NaN);
+  const name = header.find((c, j) => j > 0 && body.some((r) => isText(r[j] ?? ""))) ?? (idDigits ? undefined : header[0]);
+  const tip = mapTooltip(header, body, name, [value]);
+  return {
+    settings: { ...keyText, axes: { keys: header[0], values: value }, ...(tip ? { visualize: { tooltip: tip.tooltip } } : {}) },
+    notes: [`map: regions matched by "${header[0]}", coloured by "${value}"`, ...notes, ...(tip ? [tip.note] : [])],
+  };
+}
+
+/** Datawrapper's name for a column in tooltip templates (same rule as the toolkit's tooltipVariable). */
+const tipVar = (col: string) => col.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+
+/**
+ * A readable map tooltip: the region's name as the title, then the value(s) with their units, formatted
+ * ("Poverty rate: 27.0% ± 2.3"), and up to two other numbers. Datawrapper's own default shows the raw key.
+ */
+function mapTooltip(header: string[], body: string[][], name: string | undefined, values: string[]): { tooltip: Settings; note: string } | null {
+  const numeric = (j: number) => {
+    const vals = body.map((r) => num(r[j] ?? "")).filter((v): v is number => v !== null);
+    return vals.length > 0 && !vals.some((v) => Number.isNaN(v));
+  };
+  const isCoord = (c: string) => LAT.test(c.trim()) || LON.test(c.trim());
+  const keyDigits = body.length > 0 && body.every((r) => /^\d+$/.test((r[0] ?? "").trim()));
+  const others = header.filter((c, j) => !values.includes(c) && !UNCERTAIN.test(c) && !isCoord(c) && !(j === 0 && keyDigits) && c !== name && numeric(j));
+  const shown = [...values, ...others].slice(0, 3);
+  if (!shown.length) return null;
+  const moe = header.find((c) => UNCERTAIN.test(c));
+  const line = (col: string, first: boolean) => {
+    const j = header.indexOf(col);
+    const whole = body.every((r) => (num(r[j] ?? "") ?? 0) % 1 === 0);
+    const pct = /%/.test(col);
+    const fmt = whole ? "0,0" : "0,0.0";
+    const label = col.replace(/\s*\([^)]*\)\s*$/, "").trim();
+    const value = `{{ FORMAT(${tipVar(col)}, "${fmt}") }}${pct ? "%" : ""}`;
+    const err = first && moe ? ` ± {{ FORMAT(${tipVar(moe)}, "0.0") }}` : "";
+    return `${label}: <b>${value}</b>${err}`;
+  };
+  return {
+    tooltip: { enabled: true, ...(name ? { title: `{{ ${tipVar(name)} }}` } : {}), body: shown.map((c, i) => line(c, i === 0)).join("<br>") },
+    note: `tooltip: ${name ? `"${name}" as the title, ` : ""}${shown.map((c) => `"${c}"`).join(", ")}${moe ? ` with "${moe}"` : ""}`,
+  };
 }
 
 /** Value labels where they help: bars and columns with few enough rows to read. */
@@ -209,5 +250,9 @@ function symbolAxes(csv: string): Inferred {
   const notes = [`symbol map: placed by "${lat}" / "${lon}"${area ? `, sized by "${area}"` : ""}${label ? `, labelled "${label}"` : ""}`];
   // sized symbols mean nothing without a size legend (off by Datawrapper's default)
   if (area) notes.push("symbol map: size legend shown");
-  return { settings: { axes, ...(area ? { visualize: { size: "dynamic", legends: { size: { enabled: true } } } } : {}) }, notes };
+  // symbol maps have tooltips off by default
+  const tip = area ? mapTooltip(header, body, label, [area]) : null;
+  if (tip) notes.push(tip.note);
+  const visualize = { ...(area ? { size: "dynamic", legends: { size: { enabled: true } } } : {}), ...(tip ? { tooltip: tip.tooltip } : {}) };
+  return { settings: { axes, ...(Object.keys(visualize).length ? { visualize } : {}) }, notes };
 }

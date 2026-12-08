@@ -176,6 +176,12 @@ export async function checkChart(api: DwApi, chart: DwChartInfo, csv: string): P
     }
   }
 
+  // maps coloured by a number: one or two far-off values stretch a continuous scale so the rest look alike
+  if (/^d3-maps-(choropleth|symbols)$/.test(chart.type)) {
+    const out = colorOutliers(chart, header, rows);
+    if (out) issues.push(out);
+  }
+
   // maps: data rows that match no region of the basemap (built-in or uploaded)
   // (symbol maps are placed by coordinates, not keys)
   if (chart.type === "d3-maps-choropleth" && typeof v.basemap === "string" && typeof v["map-key-attr"] === "string") {
@@ -243,4 +249,57 @@ function locatorChecks(chart: DwChartInfo, data: string): string[] {
   const untitled = markers.filter((m) => m.type === "point" && !String(m.title ?? "").trim()).length;
   if (untitled) issues.push(`${untitled} point marker(s) have no label (fine for plain dots; otherwise give each a "title" or "name" property, or a text column).`);
   return issues;
+}
+
+/** A value is an outlier when it's more than 3 interquartile ranges beyond the middle half of the values. */
+function colorOutliers(chart: DwChartInfo, header: string[], rows: string[][]): string | null {
+  const axes = (chart.metadata.axes ?? {}) as Record<string, Json>;
+  const cs = (((chart.metadata.visualize ?? {}) as Record<string, Json>).colorscale ?? {}) as Record<string, Json>;
+  const valI = typeof axes.values === "string" ? header.indexOf(axes.values) : -1;
+  if (valI < 0) return null;
+  // already handled: a custom range, or steps that don't stretch (quantiles, custom)
+  if (cs.rangeMin !== undefined && cs.rangeMin !== "" && cs.rangeMax !== undefined && cs.rangeMax !== "") return null;
+  if (cs.mode === "discrete" && (cs.stops === "quantiles" || cs.stops === "custom")) return null;
+  const nameCol = [axes.keys, axes.labels].find((c): c is string => typeof c === "string" && header.includes(c));
+  const nameI = nameCol ? header.indexOf(nameCol) : -1;
+  // a text column names the row better than a code (District rather than GEOID)
+  const textI = header.findIndex((_, i) => i !== valI && rows.some((r) => r[i] && !/^[\d.\s-]+$/.test(r[i])));
+  const labelI = textI >= 0 ? textI : nameI;
+  const vals = rows.map((r) => ({ v: num(r[valI] ?? ""), name: labelI >= 0 ? r[labelI] : "" })).filter((x): x is { v: number; name: string } => x.v !== null);
+  if (vals.length < 8) return null;
+  const sorted = vals.map((x) => x.v).sort((p, q) => p - q);
+  const q = (f: number) => sorted[Math.floor(f * (sorted.length - 1))];
+  const [q1, q3] = [q(0.25), q(0.75)];
+  const iqr = q3 - q1;
+  if (!(iqr > 0)) return null;
+  const hiFence = q3 + 3 * iqr;
+  const loFence = q1 - 3 * iqr;
+  const hi = cs.rangeMax !== undefined && cs.rangeMax !== "" ? [] : vals.filter((x) => x.v > hiFence);
+  const lo = cs.rangeMin !== undefined && cs.rangeMin !== "" ? [] : vals.filter((x) => x.v < loFence);
+  if (!hi.length && !lo.length) return null;
+  if (hi.length + lo.length > Math.max(2, vals.length * 0.05)) return null; // a long tail, not a few outliers
+  const fmt = (x: { v: number; name: string }) => `${x.name || "a row"} (${x.v})`;
+  // a round number just past the rest, in steps of half a unit of its size (18.9 → 20, 207 → 250)
+  const nice = (x: number, up: boolean) => {
+    const step = (10 ** Math.floor(Math.log10(Math.abs(x) || 1)) / 10) * 5;
+    return (up ? Math.ceil(x / step) : Math.floor(x / step)) * step;
+  };
+  const restMax = Math.max(...vals.filter((x) => x.v <= hiFence).map((x) => x.v));
+  const restMin = Math.min(...vals.filter((x) => x.v >= loFence).map((x) => x.v));
+  // only outliers that take a large share of the scale squash the rest (a skewed tail doesn't)
+  const span = sorted[sorted.length - 1] - sorted[0];
+  const hiShare = hi.length ? (sorted[sorted.length - 1] - restMax) / span : 0;
+  const loShare = lo.length ? (restMin - sorted[0]) / span : 0;
+  if (hiShare < 0.3 && loShare < 0.3) return null;
+  if (hiShare < 0.3) hi.length = 0;
+  if (loShare < 0.3) lo.length = 0;
+  const parts = [
+    ...(hi.length ? [`${hi.map(fmt).join(", ")} ${hi.length > 1 ? "are" : "is"} far above the rest (next highest ${restMax})`] : []),
+    ...(lo.length ? [`${lo.map(fmt).join(", ")} ${lo.length > 1 ? "are" : "is"} far below the rest (next lowest ${restMin})`] : []),
+  ];
+  const fix = [
+    ...(hi.length ? [`visualize.colorscale.rangeMax: ${Math.min(nice(restMax, true), Math.min(...hi.map((x) => x.v)))}`] : []),
+    ...(lo.length ? [`visualize.colorscale.rangeMin: ${Math.max(nice(restMin, false), Math.max(...lo.map((x) => x.v)))}`] : []),
+  ];
+  return `${parts.join("; ")}: on a continuous scale the other regions all get similar colours. Cap the scale with ${fix.join(" and ")} (the outlier keeps the end colour; say so in the description), or use steps by quantile (visualize.colorscale.mode: "discrete", stops: "quantiles").`;
 }
