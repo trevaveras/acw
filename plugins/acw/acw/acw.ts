@@ -235,9 +235,11 @@ function repoUrl(): string | null {
 
 /**
  * Where a chart came from, stored in the chart as custom.acw and so in every published version the app
- * records. `published: true` only from acw publish, which first makes sure all of it is committed.
+ * records. `published: true` only from acw publish, which first makes sure all of it is committed, and
+ * then `forVersion` is the version it publishes: the record stays in the chart, so a later publish made
+ * in Datawrapper carries it too, and the app trusts it only for that version.
  */
-function provenance(chart: ChartFile, file: string, csv: string, published: boolean) {
+function provenance(chart: ChartFile, file: string, csv: string, published: boolean, forVersion?: number) {
   const script = findScript(chart);
   const head = tryGit("rev-parse HEAD");
   const inputs = (chart.inputs ?? []).map((p) => {
@@ -247,6 +249,7 @@ function provenance(chart: ChartFile, file: string, csv: string, published: bool
   return {
     v: 1,
     published,
+    ...(published && forVersion ? { forVersion } : {}),
     file: relative(ROOT, file),
     script,
     // the exact script version: git's id for its contents at this commit
@@ -501,7 +504,7 @@ async function cmdPublish(arg: string, flags: Set<string>) {
   if (chart.lastApplied && fingerprint(live, csv) !== chart.lastApplied.fingerprint) {
     fail(`the chart was changed outside this folder since it was last applied; pull or apply first so what's published matches the chart file`);
   }
-  const prov = provenance(chart, file, csvLocal, true);
+  const prov = provenance(chart, file, csvLocal, true, (live.publicVersion ?? 0) + 1);
   if (dryRun) {
     out(`ready to publish ${chart.name} (${chart.id}); it would record:`);
     out(JSON.stringify(prov, null, 2));
