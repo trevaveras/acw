@@ -30,7 +30,15 @@ function header(text: string): string {
 /** "Source: …" from a script: the paragraph's first sentence, plus a link (SOURCE_URL, else a URL in it). */
 export function sourceInScript(text: string): { name: string; url: string | null } | null {
   const h = header(text);
-  const para = h.match(/(?:^|\n)\s*Sources?:\s*([\s\S]*?)(?:\n\s*\n|$)/i)?.[1];
+  // the paragraph ends at a blank line or at the next labelled header line ("Output: …", "Run: …")
+  const para = h
+    .match(/(?:^|\n)\s*Sources?:\s*([\s\S]*?)(?:\n\s*\n|$)/i)?.[1]
+    ?.split("\n")
+    .reduce<{ lines: string[]; done: boolean }>(
+      (acc, l, i) => (acc.done || (i > 0 && /^\s*[A-Z][A-Za-z]*(?: [A-Za-z]+){0,2}:(?:\s|$)/.test(l)) ? { ...acc, done: true } : { lines: [...acc.lines, l], done: false }),
+      { lines: [], done: false },
+    )
+    .lines.join("\n");
   const constName = text.match(/^SOURCE_NAME\s*=\s*["']([^"'{}]+)["']/m)?.[1];
   const constUrl = text.match(/^SOURCE_URL\s*=\s*["'](https?:\/\/[^"']+)["']/m)?.[1];
   if (!para && !constName) return null;
