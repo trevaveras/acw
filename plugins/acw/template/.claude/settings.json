@@ -27,7 +27,7 @@
     "auto-chart-wrapper": {
       "source": {
         "source": "github",
-        "repo": "trevaveras/acw-plugin"
+        "repo": "trevaveras/acw"
       }
     }
   }

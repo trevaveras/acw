@@ -4,7 +4,7 @@
 2. **Open this folder in Claude Code**: Claude Desktop → Code → open this folder (or run `claude` in a terminal here, or open it in VS Code with the Claude Code extension).
 3. **Install the acw plugin** if Claude doesn't offer to when you open the folder. In Claude Code, run:
    ```
-   /plugin install acw --marketplace trevaveras/acw-plugin
+   /plugin install acw --marketplace trevaveras/acw
    ```
    It brings `acw`, the Datawrapper skill and the publish safety check. Updates: `/plugin update acw`.
 4. **Add your Datawrapper token** (Datawrapper → Settings → API tokens; needs chart read and write, and publish if you'll publish). Create `.claude/settings.local.json` here (it's never committed):

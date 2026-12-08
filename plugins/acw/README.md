@@ -6,7 +6,7 @@ recorded by auto-chart wrapper and kept in sync with Word.
 Install (Claude Code 2.1.275 or later):
 
 ```
-/plugin install acw --marketplace trevaveras/acw-plugin
+/plugin install acw --marketplace trevaveras/acw
 ```
 
 Then run `/acw:new-workspace` to make a folder for your charts.
