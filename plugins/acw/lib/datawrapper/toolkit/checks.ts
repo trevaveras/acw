@@ -149,11 +149,21 @@ export async function checkChart(api: DwApi, chart: DwChartInfo, csv: string): P
         regionKeys = (await api.basemapKeys(v.basemap, keyAttr)).map(String);
         label = `"${v.basemap}"`;
       }
-      const m = unmatchedKeys(rows.map((r) => r[Math.max(idx, 0)] ?? ""), regionKeys);
+      const dataKeys = rows.map((r) => r[Math.max(idx, 0)] ?? "");
+      const m = unmatchedKeys(dataKeys, regionKeys);
+      const seen = new Set<string>();
+      const repeated = [...new Set(dataKeys.filter((k) => k && (seen.has(k) ? true : (seen.add(k), false))))];
+      if (repeated.length) {
+        issues.push(`${repeated.length} region(s) have more than one data row (e.g. ${repeated.slice(0, 3).map((k) => JSON.stringify(k)).join(", ")}): the map shows only one of them. Aggregate in the script, or check the key column.`);
+      }
       if (m.missing.length) {
         issues.push(
-          `${m.missing.length} of ${rows.length} data rows match no region of ${label} (${keyAttr}), e.g. ${m.missing.slice(0, 5).map((k) => JSON.stringify(k)).join(", ")}.${m.hint ? ` ${m.hint}` : " Check spelling or list the valid keys (find_basemap / acw basemaps; acw boundaries for your own file)."}`,
+          `${m.missing.length} of ${rows.length} data rows match no region of ${label} (${keyAttr}), e.g. ${m.missing.slice(0, 5).map((k) => JSON.stringify(k)).join(", ")}.${m.hint ? ` ${m.hint}` : ` Check spelling, or list the valid keys: acw basemaps ${v.basemap === "custom_upload" ? "(acw boundaries <file> for your own)" : `${v.basemap} --key=${keyAttr}`} (find_basemap in chat).`}`,
         );
+      }
+      const regionCount = new Set(regionKeys).size;
+      if (regionCount >= 4 && m.regionsWithoutData / regionCount > 0.25 && v["hide-empty-regions"] !== true) {
+        issues.push(`${m.regionsWithoutData} of ${regionCount} regions have no data and are drawn as empty. If that's expected, set visualize["hide-empty-regions"] to true; if not, check the key column.`);
       }
     } catch {
       /* basemap keys unavailable: skip */

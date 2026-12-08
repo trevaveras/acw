@@ -17,7 +17,8 @@
 //   acw record <name>                     record the chart's published version in the app's history (if
 //                                         acw publish couldn't reach the app)
 //   acw settings <type> [search]          setting names for a chart type, with defaults, values and labels
-//   acw basemaps <search>                 map basemaps (id, label, key attributes) for choropleth/symbol maps
+//   acw basemaps <search>                 map basemaps (id, label, key attributes) for choropleth/symbol maps;
+//                                         acw basemaps <id> --key=<attr> lists the values data must match
 //   acw boundaries <file> [--key=<prop>]  check your own boundary file (GeoJSON/TopoJSON): regions, properties
 //                                         that work as keys, and how it will be prepared for upload
 //   acw list                              charts in this folder
@@ -754,6 +755,14 @@ function cmdBoundaries(path: string) {
 }
 
 async function cmdBasemaps(search: string) {
+  // acw basemaps <id> --key=<attr>: the valid values, to match data against
+  const key = [...flags].find((f) => f.startsWith("--key="))?.slice(6);
+  if (key) {
+    const values = (await api().basemapKeys(search.trim(), key)).map(String).sort((x, y) => x.localeCompare(y));
+    out(`${search.trim()} · ${key}: ${values.length} regions`);
+    for (const v of values) out(`  ${v}`);
+    return;
+  }
   const re = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, ".*"), "i");
   const all = (await api().basemaps()) as unknown as { id: string; label?: string; title?: string; keys?: { value: string; label: string }[] }[];
   const hits = all.filter((b) => re.test(`${b.id} ${b.label ?? b.title ?? ""}`)).slice(0, 25);

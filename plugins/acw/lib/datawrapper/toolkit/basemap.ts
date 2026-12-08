@@ -353,10 +353,21 @@ export function unmatchedKeys(dataKeys: string[], regionKeys: string[]): { missi
     const noZeros = new Map(regionKeys.map((k) => [k.replace(/^0+/, ""), k]));
     const loose = (k: string) => k.toLowerCase().replace(/[^a-z0-9]/g, "");
     const looseKnown = new Map(regionKeys.map((k) => [loose(k), k]));
+    // Census-style names carry a type and the state: "Barnstable County, Massachusetts", "Boston city"
+    const bare = (k: string) =>
+      loose(
+        k
+          .replace(/,.*$/, "")
+          .replace(/\s+(county|parish|borough|city and borough|census area|municipality|city|town|township|village|cdp|school district|regional school district|unified school district)$/i, "")
+          .replace(/\s+(town|city)$/i, ""),
+      );
+    const bareKnown = new Map(regionKeys.map((k) => [bare(k), k]));
     const z = missing.filter((k) => /^\d+$/.test(k) && noZeros.has(k.replace(/^0+/, "")));
     const l = missing.filter((k) => looseKnown.has(loose(k)));
+    const b = missing.filter((k) => !looseKnown.has(loose(k)) && bareKnown.has(bare(k)));
     if (z.length) hint = `${z.length} look like codes with leading zeros dropped (e.g. "${z[0]}" vs "${noZeros.get(z[0].replace(/^0+/, ""))}"): keep the key column as text and pad it (Python: .astype(str).str.zfill(n); R: sprintf / stringr::str_pad).`;
     else if (l.length) hint = `${l.length} differ only in capitalisation, spaces or punctuation (e.g. "${l[0]}" vs "${looseKnown.get(loose(l[0]))}").`;
+    else if (b.length) hint = `${b.length} look like the region names with a type or state added (e.g. "${b[0]}" vs "${bareKnown.get(bare(b[0]))}"): strip it in the script (or match on a code instead of a name).`;
   }
   return { missing, hint, regionsWithoutData };
 }
