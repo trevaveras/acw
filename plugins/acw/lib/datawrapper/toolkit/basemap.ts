@@ -29,8 +29,60 @@ export interface TopoJson {
   bbox?: number[];
 }
 
-/** Projections the editor offers (d3 names). */
-export const PROJECTIONS = ["geoMercator", "geoAzimuthalEqualArea", "geoAlbersUsa", "geoConicConformal", "geoConicEquidistant", "geoNaturalEarth"] as const;
+/**
+ * Projections for uploaded basemaps: the five the editor offers, with the names it stores (read from
+ * its code 2026-12-08), plus Mercator, which the renderer also draws (any d3 projection works) but the
+ * editor doesn't offer, and geoAlbersUsaTerritories (Albers USA with insets for Puerto Rico and the
+ * Pacific territories), which the renderer bundles. "geoNaturalEarth" (our old name) renders on the page but fails PNG export:
+ * use geoNaturalEarth1. All six checked live on a state map 2026-12-08.
+ */
+export const PROJECTIONS = ["geoAzimuthalEqualArea", "geoNaturalEarth1", "geoConicEquidistant", "geoConicConformal", "geoAlbersUsa", "geoAlbersUsaTerritories", "geoMercator"] as const;
+export type Projection = (typeof PROJECTIONS)[number];
+
+/** A projection name as people (or older chart files) write it, as Datawrapper stores it; null if unknown. */
+export function normalizeProjection(p: string | undefined | null): Projection | null {
+  if (!p) return null;
+  if (p === "geoNaturalEarth") return "geoNaturalEarth1";
+  return (PROJECTIONS as readonly string[]).includes(p) ? (p as Projection) : null;
+}
+
+/**
+ * A good projection for the area a map covers ([west, south, east, north] in degrees). Choropleths
+ * compare areas, so equal-area projections are preferred: Albers (USA) for the whole US with Alaska
+ * and Hawaii (it moves them into insets), Natural Earth for continents and the world, and
+ * Azimuthal Equal Area (centred on the map) for everything smaller, such as a state, region or city.
+ */
+export function suggestProjection(bbox: number[] | undefined): { projection: Projection; why: string } {
+  if (!bbox || bbox.length < 4) return { projection: "geoAzimuthalEqualArea", why: "equal-area, centred on the map" };
+  const [w, s, e, n] = bbox;
+  // the whole US: the lower 48 plus Alaska (Census files often add Puerto Rico and the island areas,
+  // and the Aleutians cross 180°, so the box can span the globe)
+  const us = w <= -125 && e >= -67 && s <= 30 && n >= 60 && n < 72;
+  if (us && s < 18.5) return { projection: "geoAlbersUsaTerritories", why: "the whole US with Puerto Rico or other territories: they go into insets with Alaska and Hawaii" };
+  if (us) return { projection: "geoAlbersUsa", why: "the whole US: Alaska and Hawaii go into insets" };
+  if (e - w > 90 || n - s > 60) return { projection: "geoNaturalEarth1", why: "a continent or the world" };
+  return { projection: "geoAzimuthalEqualArea", why: "equal-area, centred on the map" };
+}
+
+/** A warning when a chosen projection suits the area badly; null when it's fine. */
+export function projectionWarning(projection: Projection, bbox: number[] | undefined): string | null {
+  if (!bbox || bbox.length < 4) return null;
+  const [w, s, e, n] = bbox;
+  const usa = projection === "geoAlbersUsa" || projection === "geoAlbersUsaTerritories";
+  if (usa && (e < -130 || w > -60 || n < 15)) {
+    return "Albers (USA) only draws the United States: anything outside it disappears. Use geoAzimuthalEqualArea, or geoNaturalEarth1 for the world.";
+  }
+  if (projection === "geoAlbersUsa" && s < 18.5) {
+    return "Albers (USA) draws only the 50 states and D.C.: Puerto Rico and the other territories in this file disappear. Use geoAlbersUsaTerritories to keep them.";
+  }
+  if (usa && e - w < 25) {
+    return "Albers (USA) is centred on the whole country, so a single state or region comes out tilted. Use geoAzimuthalEqualArea.";
+  }
+  if (projection === "geoMercator" && Math.max(Math.abs(s), Math.abs(n)) > 50 && n - s > 10) {
+    return "Mercator stretches areas far from the equator, so a choropleth exaggerates northern (or southern) regions. Use an equal-area projection: geoAzimuthalEqualArea, or geoNaturalEarth1 for the world.";
+  }
+  return null;
+}
 
 /** Twice the signed planar area of a ring (lon/lat): > 0 counter-clockwise, < 0 clockwise. */
 function signedArea(ring: Position[]): number {
@@ -84,11 +136,11 @@ export function topoKeys(topo: TopoJson, objectName: string): string[] {
 }
 
 /** The visualize settings that point a choropleth or symbol map at its uploaded basemap (as the editor sets them). */
-export function customBasemapSettings(o: { regions: string; keyAttr: string; projection?: (typeof PROJECTIONS)[number]; filename?: string }): Record<string, Json> {
+export function customBasemapSettings(o: { regions: string; keyAttr: string; projection: Projection; filename?: string }): Record<string, Json> {
   return {
     basemap: "custom_upload",
     basemapFilename: o.filename ?? "custom.geojson",
-    basemapProjection: o.projection ?? "geoMercator",
+    basemapProjection: o.projection,
     basemapRegions: o.regions,
     "map-key-attr": o.keyAttr,
   };
@@ -102,14 +154,25 @@ export function customBasemapSettings(o: { regions: string; keyAttr: string; pro
 export async function useCustomBasemap(
   api: DwApi,
   id: string,
-  o: { topojson?: TopoJson; geojson?: GeoJsonFeatureCollection; regions?: string; keyAttr: string; projection?: (typeof PROJECTIONS)[number]; filename?: string; maxBytes?: number },
-): Promise<{ regions: string; keys: string[]; report: BasemapReport }> {
+  o: { topojson?: TopoJson; geojson?: GeoJsonFeatureCollection; regions?: string; keyAttr: string; projection?: string; filename?: string; maxBytes?: number },
+): Promise<{ regions: string; keys: string[]; report: BasemapReport; projection: Projection; projectionWhy: string; projectionWarning: string | null }> {
   const input = o.topojson ?? o.geojson;
   if (!input) throw new Error("useCustomBasemap needs topojson or geojson");
+  const asked = o.projection === undefined ? null : normalizeProjection(o.projection);
+  if (o.projection !== undefined && !asked) throw new BasemapError(`Unknown projection "${o.projection}": use one of ${PROJECTIONS.join(", ")}`);
   const p = prepareBasemap(input, { keyAttr: o.keyAttr, regions: o.regions, maxBytes: o.maxBytes });
+  const suggested = suggestProjection(p.topojson.bbox);
+  const projection = asked ?? suggested.projection;
   await api.putAsset(id, `${id}.map.json`, p.topojson);
-  await api.updateChart(id, { metadata: { visualize: customBasemapSettings({ regions: p.regions, keyAttr: o.keyAttr, projection: o.projection, filename: o.filename }) } });
-  return { regions: p.regions, keys: p.report.properties, report: p.report };
+  await api.updateChart(id, { metadata: { visualize: customBasemapSettings({ regions: p.regions, keyAttr: o.keyAttr, projection, filename: o.filename }) } });
+  return {
+    regions: p.regions,
+    keys: p.report.properties,
+    report: p.report,
+    projection,
+    projectionWhy: asked ? "as asked" : suggested.why,
+    projectionWarning: projectionWarning(projection, p.topojson.bbox),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------

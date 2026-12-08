@@ -45,8 +45,11 @@ import {
   editorDefaultsFor,
   firstColumnIsYears,
   prepareBasemap,
+  normalizeProjection,
+  projectionWarning,
   PROJECTIONS,
   publishChart,
+  suggestProjection,
   rangeAnnotation,
   readBack,
   settingsDiff,
@@ -124,9 +127,9 @@ interface ChartFile {
   /**
    * your own boundaries for a choropleth or symbol map (instead of a Datawrapper basemap): a GeoJSON or
    * TopoJSON file in this folder, the region property that matches the data's key column, and optionally
-   * the TopoJSON object, the projection and a size target in KB (default 400)
+   * the TopoJSON object, the projection (default: chosen for the area) and a size target in KB (default 400)
    */
-  basemap?: { file: string; key: string; regions?: string; projection?: (typeof PROJECTIONS)[number]; maxKB?: number };
+  basemap?: { file: string; key: string; regions?: string; projection?: string; maxKB?: number };
   /** setting paths the catalog doesn't know but which came from the live chart (kept; checked as warnings) */
   unverified?: string[];
   /** written by acw: when and from what this chart was last applied */
@@ -245,7 +248,7 @@ function sourceHash(chart: ChartFile, csv: string): string {
 function chartBasemap(chart: ChartFile) {
   const b = chart.basemap!;
   if (!b.file || !b.key) fail(`"basemap" needs "file" and "key" (the region property that matches the data's key column)`);
-  if (b.projection && !(PROJECTIONS as readonly string[]).includes(b.projection)) fail(`basemap projection "${b.projection}": use one of ${PROJECTIONS.join(", ")}`);
+  if (b.projection && !normalizeProjection(b.projection)) fail(`basemap projection "${b.projection}": use one of ${PROJECTIONS.join(", ")}, or leave it out to have one chosen for the area`);
   const abs = resolve(ROOT, b.file);
   if (!existsSync(abs)) fail(`boundary file ${b.file} not found`);
   let parsed: GeoJsonFeatureCollection | TopoJson;
@@ -257,7 +260,17 @@ function chartBasemap(chart: ChartFile) {
   try {
     const p = prepareBasemap(parsed, { keyAttr: b.key, regions: b.regions, maxBytes: b.maxKB ? b.maxKB * 1000 : undefined });
     const json = JSON.stringify(p.topojson);
-    return { ...p, json, sha256: createHash("sha256").update(json).digest("hex"), fileSha256: sha256File(abs) };
+    const suggested = suggestProjection(p.topojson.bbox);
+    const projection = normalizeProjection(b.projection) ?? suggested.projection;
+    return {
+      ...p,
+      json,
+      sha256: createHash("sha256").update(json).digest("hex"),
+      fileSha256: sha256File(abs),
+      projection,
+      projectionNote: b.projection ? null : `${projection} (chosen: ${suggested.why}; set "projection" to change it)`,
+      projectionWarning: projectionWarning(projection, p.topojson.bbox),
+    };
   } catch (e) {
     if (e instanceof BasemapError) return fail(`${b.file}: ${e.message}`);
     throw e;
@@ -434,7 +447,7 @@ async function cmdApply(arg: string, flags: Set<string>) {
   const map = chart.basemap ? chartBasemap(chart) : null;
   if (map) {
     if (!/maps-(choropleth|symbols)/.test(chart.type)) fail(`"basemap" is for d3-maps-choropleth and d3-maps-symbols charts, not ${chart.type}`);
-    metadata.visualize = { ...(metadata.visualize ?? {}), ...customBasemapSettings({ regions: map.regions, keyAttr: chart.basemap!.key, projection: chart.basemap!.projection, filename: basename(chart.basemap!.file) }) } as Metadata["visualize"];
+    metadata.visualize = { ...(metadata.visualize ?? {}), ...customBasemapSettings({ regions: map.regions, keyAttr: chart.basemap!.key, projection: map.projection, filename: basename(chart.basemap!.file) }) } as Metadata["visualize"];
   }
   let uploaded = false;
   if (!v.ok && !flags.has("--allow-unverified")) {
@@ -486,6 +499,8 @@ async function cmdApply(arg: string, flags: Set<string>) {
     out(
       `boundaries: ${chart.basemap!.file}: ${r.regions} regions, ${kb(r.bytesIn)} → ${kb(r.bytesOut)} (${r.kept < 1 ? `kept ${Math.round(r.kept * 100)}% of the border detail` : "full detail"}${r.overTarget ? `; over the ${chart.basemap!.maxKB ?? 400} KB target so no region disappears` : ""}), ${uploaded ? "uploaded" : "unchanged"}`,
     );
+    if (map.projectionNote) out(`  - projection: ${map.projectionNote}`);
+    if (map.projectionWarning) out(`  - projection warning: ${map.projectionWarning}`);
     if (r.noGeometry) out(`  - ${r.noGeometry} feature(s) without a shape were left out`);
     if (r.duplicateKeys.length) out(`  - ${r.duplicateKeys.length} key value(s) are used by more than one region (they share one data value): ${r.duplicateKeys.slice(0, 5).join(", ")}`);
   }
@@ -517,7 +532,7 @@ async function cmdPull(id: string, name?: string) {
       file: geo,
       key: cv["map-key-attr"],
       ...(typeof cv.basemapRegions === "string" ? { regions: cv.basemapRegions } : {}),
-      ...(typeof cv.basemapProjection === "string" && (PROJECTIONS as readonly string[]).includes(cv.basemapProjection) ? { projection: cv.basemapProjection as (typeof PROJECTIONS)[number] } : {}),
+      ...(typeof cv.basemapProjection === "string" && normalizeProjection(cv.basemapProjection) ? { projection: normalizeProjection(cv.basemapProjection)! } : {}),
     };
     const sv = settings.visualize as Record<string, Json> | undefined;
     if (sv) for (const k of ["basemap", "basemapFilename", "basemapProjection", "basemapRegions", "map-key-attr"]) delete sv[k];
@@ -645,7 +660,8 @@ async function cmdNew(name: string, type: string, csvPath: string, title: string
       fail(`maps need --basemap=<id> --key=<attribute> (a Datawrapper basemap: acw basemaps <search>) or --boundaries=<file> --key=<property> (your own; acw boundaries <file> lists the properties)`);
     }
     if (boundaries) {
-      const projection = opt("projection") as (typeof PROJECTIONS)[number] | undefined;
+      const projection = opt("projection");
+      if (projection && !normalizeProjection(projection)) fail(`--projection=${projection}: use one of ${PROJECTIONS.join(", ")}, or leave it out to have one chosen for the area`);
       basemapFile = { file: relative(ROOT, resolve(boundaries)), key: key!, ...(projection ? { projection } : {}) };
     } else settings.visualize = { basemap, "map-key-attr": key } as Metadata["visualize"];
   }
@@ -723,8 +739,11 @@ function cmdBoundaries(path: string) {
   const k = key ?? names.find((n) => new Set(props.map((p) => p[n]).filter((v) => v != null && v !== "").map(String)).size === props.length);
   if (!k) return out("no property works as a key as is; pass --key=<property> to see why");
   try {
-    const r = prepareBasemap(parsed, { keyAttr: k, regions }).report;
+    const prepared = prepareBasemap(parsed, { keyAttr: k, regions });
+    const r = prepared.report;
+    const sp = suggestProjection(prepared.topojson.bbox);
     out(`prepared with key ${k}: ${kb(r.bytesIn)} → ${kb(r.bytesOut)}, ${r.kept < 1 ? `kept ${Math.round(r.kept * 100)}% of the border detail` : "full detail"}${r.overTarget ? " (over the 400 KB target so no region disappears)" : ""}`);
+    out(`projection: ${sp.projection} (${sp.why})`);
     if (r.noGeometry) out(`  ${r.noGeometry} feature(s) without a shape will be left out`);
     if (r.duplicateKeys.length) out(`  ${r.duplicateKeys.length} ${k} value(s) used by more than one region: ${r.duplicateKeys.slice(0, 5).join(", ")}`);
     out(`use it: "basemap": { "file": "${relative(process.cwd(), abs)}", "key": "${k}" } in the chart file, or acw new … --boundaries=${relative(process.cwd(), abs)} --key=${k}`);
