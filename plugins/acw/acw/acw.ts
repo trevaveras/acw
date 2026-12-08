@@ -4,7 +4,8 @@
 //   acw init <folder>                     make a new chart workspace (or add the setup to a folder)
 //   acw new <name> <type> <csv> "<title>" start a chart from a ready CSV and put the draft in Datawrapper,
 //                                         with source, number formats and value labels inferred (--bare: none);
-//                                         maps: --basemap=<id> --key=<attr>. Refine the file, then apply
+//                                         maps: --basemap=<id> --key=<attr> (Datawrapper's), or
+//                                         --boundaries=<file> --key=<property> (your own). Refine the file, then apply
 //   acw apply  charts/<name>.chart.json   create or update the chart (checks, read-back, preview;
 //                                         --no-preview skips the image)
 //   acw check  charts/<name>.chart.json   validate without changing anything
@@ -17,6 +18,8 @@
 //                                         acw publish couldn't reach the app)
 //   acw settings <type> [search]          setting names for a chart type, with defaults, values and labels
 //   acw basemaps <search>                 map basemaps (id, label, key attributes) for choropleth/symbol maps
+//   acw boundaries <file> [--key=<prop>]  check your own boundary file (GeoJSON/TopoJSON): regions, properties
+//                                         that work as keys, and how it will be prepared for upload
 //   acw list                              charts in this folder
 //   acw doctor                            check the setup
 //   acw toolkit                           path of the toolkit, for scripts: import from it
@@ -30,15 +33,19 @@ import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
 import { appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { inferFormats, inferSource, typeDefaults } from "./defaults.ts";
+import { inferFormats, inferSource, mapAxes, typeDefaults } from "./defaults.ts";
 import {
+  BasemapError,
   checkChart,
   createChart,
+  customBasemapSettings,
   deepMerge,
   dwApi,
   DwApiError,
   editorDefaultsFor,
   firstColumnIsYears,
+  prepareBasemap,
+  PROJECTIONS,
   publishChart,
   rangeAnnotation,
   readBack,
@@ -52,8 +59,10 @@ import {
   yearPosition,
   type DwApi as Api,
   type DwChartInfo,
+  type GeoJsonFeatureCollection,
   type Json,
   type Metadata,
+  type TopoJson,
 } from "../lib/datawrapper/toolkit/index.ts";
 
 const PLUGIN = resolve(dirname(new URL(import.meta.url).pathname), "..");
@@ -112,6 +121,12 @@ interface ChartFile {
   notes?: Note[];
   /** shaded ranges or lines: { axis: "x" | "y", from, to? } */
   ranges?: Range[];
+  /**
+   * your own boundaries for a choropleth or symbol map (instead of a Datawrapper basemap): a GeoJSON or
+   * TopoJSON file in this folder, the region property that matches the data's key column, and optionally
+   * the TopoJSON object, the projection and a size target in KB (default 400)
+   */
+  basemap?: { file: string; key: string; regions?: string; projection?: (typeof PROJECTIONS)[number]; maxKB?: number };
   /** setting paths the catalog doesn't know but which came from the live chart (kept; checked as warnings) */
   unverified?: string[];
   /** written by acw: when and from what this chart was last applied */
@@ -221,8 +236,35 @@ function sourceHash(chart: ChartFile, csv: string): string {
   // script and inputs describe where the data came from, not the chart: editing them needs no re-apply
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { lastApplied: _ignored, id: _id, script: _s, inputs: _i, ...rest } = chart;
-  return createHash("sha1").update(JSON.stringify(rest)).update(csv).digest("hex").slice(0, 16);
+  const h = createHash("sha1").update(JSON.stringify(rest)).update(csv);
+  if (chart.basemap && existsSync(resolve(ROOT, chart.basemap.file))) h.update(sha256File(resolve(ROOT, chart.basemap.file)));
+  return h.digest("hex").slice(0, 16);
 }
+
+/** Reads and prepares a chart's own boundary file for upload (see prepareBasemap). */
+function chartBasemap(chart: ChartFile) {
+  const b = chart.basemap!;
+  if (!b.file || !b.key) fail(`"basemap" needs "file" and "key" (the region property that matches the data's key column)`);
+  if (b.projection && !(PROJECTIONS as readonly string[]).includes(b.projection)) fail(`basemap projection "${b.projection}": use one of ${PROJECTIONS.join(", ")}`);
+  const abs = resolve(ROOT, b.file);
+  if (!existsSync(abs)) fail(`boundary file ${b.file} not found`);
+  let parsed: GeoJsonFeatureCollection | TopoJson;
+  try {
+    parsed = JSON.parse(readFileSync(abs, "utf8"));
+  } catch {
+    return fail(`${b.file} isn't valid JSON (GeoJSON or TopoJSON). Shapefiles: convert first, e.g. geopandas.read_file("x.shp").to_crs(4326).to_file("x.geojson", driver="GeoJSON")`);
+  }
+  try {
+    const p = prepareBasemap(parsed, { keyAttr: b.key, regions: b.regions, maxBytes: b.maxKB ? b.maxKB * 1000 : undefined });
+    const json = JSON.stringify(p.topojson);
+    return { ...p, json, sha256: createHash("sha256").update(json).digest("hex"), fileSha256: sha256File(abs) };
+  } catch (e) {
+    if (e instanceof BasemapError) return fail(`${b.file}: ${e.message}`);
+    throw e;
+  }
+}
+
+const kb = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.round(n / 1000)} KB`);
 
 /** https URL of the repo's origin (GitHub, GitLab…), for links from the Word add-in; null when there is none. */
 function repoUrl(): string | null {
@@ -257,9 +299,14 @@ function provenance(chart: ChartFile, file: string, csv: string, published: bool
     data: chart.data,
     dataSha256: createHash("sha256").update(csv).digest("hex"),
     inputs,
+    ...(chart.basemap
+      ? { basemap: { path: chart.basemap.file, sha256: existsSync(resolve(ROOT, chart.basemap.file)) ? sha256File(resolve(ROOT, chart.basemap.file)) : null, inGit: tryGit(`ls-files --error-unmatch -- "${chart.basemap.file}"`) !== null } }
+      : {}),
     commit: head,
     // unsaved changes to the files above (always false from acw publish, which refuses them)
-    uncommitted: head ? git(`status --porcelain -- ${[relative(ROOT, file), chart.data, ...(script ? [script] : []), ...(chart.inputs ?? [])].map((p) => `"${p}"`).join(" ")}`).length > 0 : null,
+    uncommitted: head
+      ? git(`status --porcelain -- ${[relative(ROOT, file), chart.data, ...(script ? [script] : []), ...(chart.inputs ?? []), ...(chart.basemap ? [chart.basemap.file] : [])].map((p) => `"${p}"`).join(" ")}`).length > 0
+      : null,
     repo: repoUrl(),
     tool: { name: "acw", version: VERSION },
     at: new Date().toISOString(),
@@ -382,6 +429,14 @@ async function cmdApply(arg: string, flags: Set<string>) {
   const a = api();
   const metadata = desiredMetadata(chart, csv);
   const v = validate(chart, ownMetadata(chart, csv));
+  // your own boundaries: prepared now (so a bad file stops here), settings added after validation
+  // (the catalog doesn't list the editor's basemap fields), uploaded only when they changed
+  const map = chart.basemap ? chartBasemap(chart) : null;
+  if (map) {
+    if (!/maps-(choropleth|symbols)/.test(chart.type)) fail(`"basemap" is for d3-maps-choropleth and d3-maps-symbols charts, not ${chart.type}`);
+    metadata.visualize = { ...(metadata.visualize ?? {}), ...customBasemapSettings({ regions: map.regions, keyAttr: chart.basemap!.key, projection: chart.basemap!.projection, filename: basename(chart.basemap!.file) }) } as Metadata["visualize"];
+  }
+  let uploaded = false;
   if (!v.ok && !flags.has("--allow-unverified")) {
     for (const e of v.errors) out(`ERROR ${e.path}: ${e.message}${e.suggestions?.length ? ` (did you mean ${e.suggestions.join(", ")}?)` : ""}`);
     fail("settings rejected; nothing was sent");
@@ -397,14 +452,25 @@ async function cmdApply(arg: string, flags: Set<string>) {
       out(`Run "acw pull ${id} ${chart.name}" to bring those changes into the chart file first, or "acw apply ${relative(ROOT, file)} --force" to overwrite them.`);
       process.exit(2);
     }
+    const liveBasemap = (live.metadata.custom as { acwBasemap?: { sha256?: string } } | undefined)?.acwBasemap;
+    if (map && liveBasemap?.sha256 !== map.sha256) {
+      await a.putAsset(id, `${id}.map.json`, map.json);
+      uploaded = true;
+    }
     await updateChart(a, id, { title: chart.title, type: chart.type, language: chart.language, theme: chart.theme, metadata, data: csv, strict: false });
   } else {
     const r = await createChart(a, { type: chart.type, title: chart.title, language: chart.language, theme: chart.theme, metadata, data: csv, strict: false });
     id = r.chart.id;
+    if (map) {
+      await a.putAsset(id, `${id}.map.json`, map.json);
+      uploaded = true;
+    }
   }
 
   const commit = gitCommit();
-  await a.updateChart(id!, { metadata: { custom: { acw: provenance(chart, file, csv, false) } } });
+  // custom.acwBasemap says which prepared boundaries the chart has, so unchanged ones aren't uploaded again
+  const acwBasemap = map ? { sha256: map.sha256, file: chart.basemap!.file, kept: map.report.kept, bytes: map.report.bytesOut } : undefined;
+  await a.updateChart(id!, { metadata: { custom: { acw: provenance(chart, file, csv, false), ...(acwBasemap ? { acwBasemap } : {}) } } });
   const after = await a.getChart(id!);
   const notStored = readBack(metadata, after.metadata).map((n) => n.path);
   const checks = await checkChart(a, after, csv);
@@ -415,6 +481,14 @@ async function cmdApply(arg: string, flags: Set<string>) {
   log(chart, { action: "apply", id, commit, checks, notStored, warnings: v.warnings.map((w) => w.path) });
 
   out(`${chart.id === arg ? "" : ""}applied ${chart.name} → ${id} (${after.publicVersion ? `published v${after.publicVersion}; this draft is not published` : "not published"}) in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  if (map) {
+    const r = map.report;
+    out(
+      `boundaries: ${chart.basemap!.file}: ${r.regions} regions, ${kb(r.bytesIn)} → ${kb(r.bytesOut)} (${r.kept < 1 ? `kept ${Math.round(r.kept * 100)}% of the border detail` : "full detail"}${r.overTarget ? `; over the ${chart.basemap!.maxKB ?? 400} KB target so no region disappears` : ""}), ${uploaded ? "uploaded" : "unchanged"}`,
+    );
+    if (r.noGeometry) out(`  - ${r.noGeometry} feature(s) without a shape were left out`);
+    if (r.duplicateKeys.length) out(`  - ${r.duplicateKeys.length} key value(s) are used by more than one region (they share one data value): ${r.duplicateKeys.slice(0, 5).join(", ")}`);
+  }
   out(`checks: ${checks.length ? "" : "ok"}`);
   for (const c of checks) out(`  - ${c}`);
   if (notStored.length) out(`not stored as sent: ${notStored.join(", ")}`);
@@ -432,6 +506,22 @@ async function cmdPull(id: string, name?: string) {
   const dataPath = join("data", "clean", `${slug}.csv`);
   const settings = settingsDiff(c.metadata, editorDefaultsFor(c.type) ?? {});
   delete settings.custom;
+  // an uploaded basemap comes into the folder as a boundary file, referenced by "basemap"
+  let basemap: ChartFile["basemap"];
+  const cv = c.metadata.visualize as Record<string, Json> | undefined;
+  if (cv?.basemap === "custom_upload" && typeof cv["map-key-attr"] === "string") {
+    const geo = join("data", "geo", `${slug}.topojson`);
+    mkdirSync(join(ROOT, "data", "geo"), { recursive: true });
+    writeFileSync(join(ROOT, geo), await a.getAsset(id, `${id}.map.json`));
+    basemap = {
+      file: geo,
+      key: cv["map-key-attr"],
+      ...(typeof cv.basemapRegions === "string" ? { regions: cv.basemapRegions } : {}),
+      ...(typeof cv.basemapProjection === "string" && (PROJECTIONS as readonly string[]).includes(cv.basemapProjection) ? { projection: cv.basemapProjection as (typeof PROJECTIONS)[number] } : {}),
+    };
+    const sv = settings.visualize as Record<string, Json> | undefined;
+    if (sv) for (const k of ["basemap", "basemapFilename", "basemapProjection", "basemapRegions", "map-key-attr"]) delete sv[k];
+  }
   // Leftovers Datawrapper ignores: fields that don't exist inside items (e.g. a table column's
   // "barChart"; the real name is showAsBar) are dropped. Unknown top-level names that Datawrapper
   // itself may have written are kept but marked unverified.
@@ -455,6 +545,7 @@ async function cmdPull(id: string, name?: string) {
     type: c.type,
     title: c.title,
     data: dataPath,
+    ...(basemap ? { basemap } : {}),
     ...(c.language ? { language: c.language } : {}),
     ...(c.theme ? { theme: c.theme } : {}),
     settings,
@@ -463,7 +554,7 @@ async function cmdPull(id: string, name?: string) {
   };
   save(file, chart);
   log(chart, { action: "pull", id });
-  out(`pulled ${id} → ${relative(ROOT, file)} and ${dataPath} (${c.type}, ${c.publicVersion ? `published v${c.publicVersion}` : "not published"})`);
+  out(`pulled ${id} → ${relative(ROOT, file)} and ${dataPath}${basemap ? ` and its boundaries ${basemap.file}` : ""} (${c.type}, ${c.publicVersion ? `published v${c.publicVersion}` : "not published"})`);
   if (dropped.length) out(`dropped settings Datawrapper ignores (wrong names): ${dropped.join(", ")}; they'll be removed from the chart on the next apply only if you also clear them there`);
   if (unverified.length) out(`kept but marked unverified (not in the catalog): ${unverified.join(", ")}`);
 }
@@ -488,7 +579,8 @@ async function cmdPublish(arg: string, flags: Set<string>) {
   if (!tryGit("rev-parse HEAD")) fail("this folder isn't a git repository with commits yet; publishing records the commit it came from");
   const missing = (chart.inputs ?? []).filter((p) => !existsSync(resolve(ROOT, p)));
   if (missing.length) fail(`input file(s) not found: ${missing.join(", ")}`);
-  const mustBeClean = [relative(ROOT, file), chart.data, script!, ...(chart.inputs ?? [])];
+  if (chart.basemap && !existsSync(resolve(ROOT, chart.basemap.file))) fail(`boundary file ${chart.basemap.file} not found`);
+  const mustBeClean = [relative(ROOT, file), chart.data, script!, ...(chart.inputs ?? []), ...(chart.basemap ? [chart.basemap.file] : [])];
   const dirty = git(`status --porcelain -- ${mustBeClean.map((p) => `"${p}"`).join(" ")}`);
   if (dirty) fail(`commit first: publishing records the commit, so these must have no unsaved changes:\n${dirty}`);
   // the Word add-in links to the commit, so it must be on the shared repository too
@@ -544,13 +636,20 @@ async function cmdNew(name: string, type: string, csvPath: string, title: string
   if (!existsSync(resolve(ROOT, data))) fail(`data file ${data} not found`);
   const opt = (k: string) => [...flags].find((f) => f.startsWith(`--${k}=`))?.slice(k.length + 3);
   const settings: Metadata = {};
+  let basemapFile: ChartFile["basemap"];
   if (/maps-(choropleth|symbols)/.test(type)) {
     const basemap = opt("basemap");
+    const boundaries = opt("boundaries");
     const key = opt("key");
-    if (!basemap || !key) fail(`maps need --basemap=<id> --key=<attribute> (e.g. --basemap=massachusets-municipalities --key=TOWN)`);
-    settings.visualize = { basemap, "map-key-attr": key } as Metadata["visualize"];
+    if ((!basemap && !boundaries) || !key) {
+      fail(`maps need --basemap=<id> --key=<attribute> (a Datawrapper basemap: acw basemaps <search>) or --boundaries=<file> --key=<property> (your own; acw boundaries <file> lists the properties)`);
+    }
+    if (boundaries) {
+      const projection = opt("projection") as (typeof PROJECTIONS)[number] | undefined;
+      basemapFile = { file: relative(ROOT, resolve(boundaries)), key: key!, ...(projection ? { projection } : {}) };
+    } else settings.visualize = { basemap, "map-key-attr": key } as Metadata["visualize"];
   }
-  const chart: ChartFile = { name, id: null, type, title, data, settings };
+  const chart: ChartFile = { name, id: null, type, title, data, ...(basemapFile ? { basemap: basemapFile } : {}), settings };
   const script = findScript(chart);
   if (script) chart.script = script;
   // a nearly finished first draft: source, number formats and value labels, each reported
@@ -562,7 +661,7 @@ async function cmdNew(name: string, type: string, csvPath: string, title: string
       chart.settings = deepMerge(chart.settings, { describe: { "source-name": src.name, ...(src.url ? { "source-url": src.url } : {}) } } as Metadata) as Metadata;
       notes.push(`source: ${src.name}${src.url ? ` (${src.url})` : ""}  [from ${src.from}]`);
     } else notes.push(`source: none found; add "Source: …" to the script's header, or set describe.source-name`);
-    for (const inf of [inferFormats(csv, `${title} ${data}`, type), typeDefaults(type, csv.trim().split("\n").length - 1)]) {
+    for (const inf of [inferFormats(csv, `${title} ${data}`, type), typeDefaults(type, csv.trim().split("\n").length - 1), mapAxes(type, csv)]) {
       chart.settings = deepMerge(chart.settings, inf.settings as Metadata) as Metadata;
       notes.push(...inf.notes);
     }
@@ -592,6 +691,47 @@ function cmdSettings(type: string, search?: string) {
     out(`${path}  default ${JSON.stringify(st.default ?? null).slice(0, 60)}${vals}${label ? `  · ${label}` : ""}`);
   }
   if (!n) out(`no settings for ${type} match "${search}" (try a shorter word; the editor's labels are searched too)`);
+}
+
+/** What's in a boundary file, which property can be the key, and how it would be prepared. */
+function cmdBoundaries(path: string) {
+  const abs = resolve(path);
+  if (!existsSync(abs)) fail(`${path} not found`);
+  let parsed: GeoJsonFeatureCollection | TopoJson;
+  try {
+    parsed = JSON.parse(readFileSync(abs, "utf8"));
+  } catch {
+    return fail(`${path} isn't valid JSON (GeoJSON or TopoJSON). Shapefiles: convert first, e.g. geopandas.read_file("x.shp").to_crs(4326).to_file("x.geojson", driver="GeoJSON")`);
+  }
+  const key = [...flags].find((f) => f.startsWith("--key="))?.slice(6);
+  const regions = [...flags].find((f) => f.startsWith("--regions="))?.slice(10);
+  // a first pass with any property, to read the regions and their properties
+  const props = (() => {
+    const fc = parsed.type === "Topology" ? null : parsed;
+    const feats = fc ? fc.features : (parsed as TopoJson).objects[regions ?? Object.keys((parsed as TopoJson).objects)[0]]?.geometries ?? [];
+    return (feats as { properties?: Record<string, Json> | null }[]).map((f) => f.properties ?? {});
+  })();
+  const names = [...new Set(props.flatMap((p) => Object.keys(p)))];
+  out(`${path}: ${props.length} regions${parsed.type === "Topology" ? ` (TopoJSON objects: ${Object.keys((parsed as TopoJson).objects).join(", ")})` : ""}`);
+  out("properties (a good key has a value on every region, all different):");
+  for (const n of names) {
+    const vals = props.map((p) => p[n]).filter((v) => v !== undefined && v !== null && v !== "");
+    const unique = new Set(vals.map(String)).size;
+    const good = vals.length === props.length && unique === props.length;
+    out(`  ${good ? "✓" : " "} ${n}  ${unique} different of ${props.length}${vals.length < props.length ? `, ${props.length - vals.length} missing` : ""}  e.g. ${[...new Set(vals.map((v) => JSON.stringify(v)))].slice(0, 3).join(", ")}`);
+  }
+  const k = key ?? names.find((n) => new Set(props.map((p) => p[n]).filter((v) => v != null && v !== "").map(String)).size === props.length);
+  if (!k) return out("no property works as a key as is; pass --key=<property> to see why");
+  try {
+    const r = prepareBasemap(parsed, { keyAttr: k, regions }).report;
+    out(`prepared with key ${k}: ${kb(r.bytesIn)} → ${kb(r.bytesOut)}, ${r.kept < 1 ? `kept ${Math.round(r.kept * 100)}% of the border detail` : "full detail"}${r.overTarget ? " (over the 400 KB target so no region disappears)" : ""}`);
+    if (r.noGeometry) out(`  ${r.noGeometry} feature(s) without a shape will be left out`);
+    if (r.duplicateKeys.length) out(`  ${r.duplicateKeys.length} ${k} value(s) used by more than one region: ${r.duplicateKeys.slice(0, 5).join(", ")}`);
+    out(`use it: "basemap": { "file": "${relative(process.cwd(), abs)}", "key": "${k}" } in the chart file, or acw new … --boundaries=${relative(process.cwd(), abs)} --key=${k}`);
+  } catch (e) {
+    if (e instanceof BasemapError) fail(e.message);
+    throw e;
+  }
 }
 
 async function cmdBasemaps(search: string) {
@@ -697,6 +837,7 @@ const commands: Record<string, () => unknown> = {
   new: () => (args.length < 4 ? fail('usage: acw new <name> <type> <csv> "<title>"') : cmdNew(args[0], args[1], args[2], args[3])),
   settings: () => cmdSettings(args[0] ?? fail("usage: acw settings <type> [search]"), args.slice(1).join(" ") || undefined),
   basemaps: () => cmdBasemaps(args.join(" ") || fail("usage: acw basemaps <search>")),
+  boundaries: () => cmdBoundaries(args[0] ?? fail("usage: acw boundaries <file.geojson|file.topojson> [--key=<property>]")),
   list: cmdList,
   doctor: cmdDoctor,
   init: () => cmdInit(args[0] ?? fail("usage: acw init <folder>")),
@@ -709,6 +850,6 @@ if (!cmd || !commands[cmd]) {
   cmdHelp();
   process.exit(cmd ? 1 : 0);
 }
-if (!["init", "toolkit", "version", "help", "--help", "doctor", "settings", "basemaps"].includes(cmd)) needWorkspace();
+if (!["init", "toolkit", "version", "help", "--help", "doctor", "settings", "basemaps", "boundaries"].includes(cmd)) needWorkspace();
 Promise.resolve(commands[cmd]()).catch((e) => fail(e instanceof DwApiError ? `Datawrapper said ${e.status}: ${e.body.slice(0, 200)}` : (e as Error).message));
 

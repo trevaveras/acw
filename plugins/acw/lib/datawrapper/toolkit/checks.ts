@@ -5,6 +5,7 @@
 
 import type { DwApi, DwChartInfo, Json } from "./api.ts";
 import { firstColumnIsYears } from "./charts.ts";
+import { basemapKeyValues, unmatchedKeys, type TopoJson } from "./basemap.ts";
 
 const CATEGORY_AXIS = /^(d3-bars|d3-bars-|column-chart|grouped-column-chart|stacked-column-chart|d3-dot-plot|d3-range-plot|d3-arrow-plot)/;
 
@@ -124,14 +125,36 @@ export async function checkChart(api: DwApi, chart: DwChartInfo, csv: string): P
     issues.push("Long category names on many columns will be rotated or cut; consider a bar chart (d3-bars) for long labels.");
   }
 
-  // maps: data rows that match no region of a built-in basemap
-  if ((chart.type === "d3-maps-choropleth" || chart.type === "d3-maps-symbols") && typeof v.basemap === "string" && v.basemap !== "custom_upload" && typeof v["map-key-attr"] === "string") {
+  // maps: data rows that match no region of the basemap (built-in or uploaded)
+  if ((chart.type === "d3-maps-choropleth" || chart.type === "d3-maps-symbols") && typeof v.basemap === "string" && typeof v["map-key-attr"] === "string") {
     const keyCol = (chart.metadata.axes as Record<string, Json> | undefined)?.keys;
     const idx = typeof keyCol === "string" ? header.indexOf(keyCol) : 0;
+    const keyAttr = v["map-key-attr"];
+    // codes made of digits (FIPS, GEOIDs, ZIP codes) are read as numbers unless the column is typed as text,
+    // and then no region matches: the map stays grey (seen live 2026-12-08)
+    const keyName = header[Math.max(idx, 0)];
+    const keyType = ((chart.metadata.data as Record<string, Json> | undefined)?.["column-format"] as Record<string, { type?: string }> | undefined)?.[keyName]?.type;
+    if (rows.length && rows.every((r) => /^\d+$/.test((r[Math.max(idx, 0)] ?? "").trim())) && keyType !== "text") {
+      issues.push(`The key column "${keyName}" holds codes made of digits, which Datawrapper reads as numbers, so no region gets a colour. Set data.column-format["${keyName}"].type to "text".`);
+    }
     try {
-      const known = new Set((await api.basemapKeys(v.basemap, v["map-key-attr"])).map(String));
-      const missing = rows.map((r) => r[Math.max(idx, 0)]).filter((k) => k && !known.has(k));
-      if (missing.length) issues.push(`${missing.length} of ${rows.length} data rows match no region of "${v.basemap}" (${v["map-key-attr"]}), e.g. ${missing.slice(0, 5).map((k) => JSON.stringify(k)).join(", ")}. Check spelling or use find_basemap to list valid keys.`);
+      let regionKeys: string[];
+      let label: string;
+      if (v.basemap === "custom_upload") {
+        const topo = JSON.parse(await api.getAsset(chart.id, `${chart.id}.map.json`)) as TopoJson;
+        const regions = typeof v.basemapRegions === "string" ? v.basemapRegions : Object.keys(topo.objects)[0];
+        regionKeys = basemapKeyValues(topo, regions, keyAttr);
+        label = "the uploaded basemap";
+      } else {
+        regionKeys = (await api.basemapKeys(v.basemap, keyAttr)).map(String);
+        label = `"${v.basemap}"`;
+      }
+      const m = unmatchedKeys(rows.map((r) => r[Math.max(idx, 0)] ?? ""), regionKeys);
+      if (m.missing.length) {
+        issues.push(
+          `${m.missing.length} of ${rows.length} data rows match no region of ${label} (${keyAttr}), e.g. ${m.missing.slice(0, 5).map((k) => JSON.stringify(k)).join(", ")}.${m.hint ? ` ${m.hint}` : " Check spelling or list the valid keys (find_basemap / acw basemaps; acw boundaries for your own file)."}`,
+        );
+      }
     } catch {
       /* basemap keys unavailable: skip */
     }

@@ -6,7 +6,7 @@
     {
       "name": "acw",
       "source": "./plugins/acw",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "description": "Build and revise Datawrapper charts with Claude; published versions flow to Word via auto-chart wrapper."
     }
   ]

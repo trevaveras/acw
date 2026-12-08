@@ -154,6 +154,27 @@ export function inferFormats(csv: string, hint = "", type = ""): Inferred {
 
 // ---- per-type defaults --------------------------------------------------------------------------
 
+/**
+ * Choropleths colour regions by one column: without axes.values Datawrapper draws every region grey.
+ * Keys: the first column (the region ids or names). Values: the first numeric column after it that
+ * isn't an uncertainty column.
+ */
+export function mapAxes(type: string, csv: string): Inferred {
+  if (type !== "d3-maps-choropleth") return { settings: {}, notes: [] };
+  const [header = [], ...body] = parseCsv(csv);
+  const value = header.find((col, j) => {
+    if (j === 0 || /±|margin of error|\bmoe\b|standard error|\bse\b|confidence/i.test(col)) return false;
+    const vals = body.map((r) => num(r[j] ?? "")).filter((v): v is number => v !== null);
+    return vals.length > 0 && !vals.some((v) => Number.isNaN(v));
+  });
+  // ids made of digits (FIPS codes, GEOIDs, ZIP codes) would be read as numbers and match no region
+  const idDigits = body.length > 0 && body.every((r) => /^\d+$/.test((r[0] ?? "").trim()));
+  const keyText: Settings = idDigits ? { data: { "column-format": { [header[0]]: { type: "text" } } } } : {};
+  const notes = idDigits ? [`map: "${header[0]}" holds codes, so it's read as text (as numbers they'd match no region)`] : [];
+  if (!value) return { settings: keyText, notes: [...notes, `map: no numeric column to colour by; set axes.values`] };
+  return { settings: { ...keyText, axes: { keys: header[0], values: value } }, notes: [`map: regions matched by "${header[0]}", coloured by "${value}"`, ...notes] };
+}
+
 /** Value labels where they help: bars and columns with few enough rows to read. */
 export function typeDefaults(type: string, rowCount: number): Inferred {
   if (rowCount > 20) return { settings: {}, notes: [] };
