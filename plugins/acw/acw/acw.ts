@@ -35,7 +35,7 @@ import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
 import { appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { inferFormats, inferSource, mapAxes, typeDefaults } from "./defaults.ts";
+import { inferSource } from "./defaults.ts";
 import {
   BasemapError,
   checkChart,
@@ -74,6 +74,7 @@ import {
   type MarkersReport,
   type Metadata,
   type TopoJson,
+  draftDefaults,
 } from "../lib/datawrapper/toolkit/index.ts";
 
 const PLUGIN = resolve(dirname(new URL(import.meta.url).pathname), "..");
@@ -733,7 +734,7 @@ async function cmdNew(name: string, type: string, csvPath: string, title: string
       chart.settings = deepMerge(chart.settings, { describe: { "source-name": src.name, ...(src.url ? { "source-url": src.url } : {}) } } as Metadata) as Metadata;
       notes.push(`source: ${src.name}${src.url ? ` (${src.url})` : ""}  [from ${src.from}]`);
     } else notes.push(`source: none found; add "Source: …" to the script's header, or set describe.source-name`);
-    const infer = type === "locator-map" ? [] : [inferFormats(csv, `${title} ${data}`, type), typeDefaults(type, csv.trim().split("\n").length - 1), mapAxes(type, csv)];
+    const infer = type === "locator-map" ? [] : [draftDefaults(type, csv, { hint: `${title} ${data}` })];
     if (type === "locator-map") notes.push("view: framed around the markers at every apply (set visualize.view in the chart file to fix your own)");
     for (const inf of infer) {
       chart.settings = deepMerge(chart.settings, inf.settings as Metadata) as Metadata;

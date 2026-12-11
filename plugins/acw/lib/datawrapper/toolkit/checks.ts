@@ -7,6 +7,7 @@ import type { DwApi, DwChartInfo, Json } from "./api.ts";
 import { firstColumnIsYears } from "./charts.ts";
 import { basemapKeyValues, MAP_COLORS, unmatchedKeys, type TopoJson } from "./basemap.ts";
 import { markersOutsideView, type Marker } from "./locator.ts";
+import { isIdColumn, UNCERTAIN } from "./drafts.ts";
 
 const CATEGORY_AXIS = /^(d3-bars|d3-bars-|column-chart|grouped-column-chart|stacked-column-chart|d3-dot-plot|d3-range-plot|d3-arrow-plot)/;
 
@@ -113,6 +114,43 @@ export async function checkChart(api: DwApi, chart: DwChartInfo, csv: string): P
       }
       const align = String((n as { align?: string }).align ?? "tl");
       if (Math.round(x) >= rows.length - 1 && /l$/.test(align)) issues.push(`${label} is on the last category with left alignment and may run off the chart's edge; use align "tr".`);
+    }
+  }
+
+  // columns that number, identify or qualify rows, drawn as bars or lines (seen in the 2026-12-11 baseline:
+  // a top-10 bar chart drew its Rank column; a line chart drew the standard error as a third line)
+  const SERIES = /^(d3-bars|d3-bars-split|d3-bars-stacked|d3-bars-grouped|column-chart|grouped-column-chart|stacked-column-chart|d3-lines|d3-area|multiple-lines|d3-dot-plot|d3-pies|d3-donuts)$/;
+  if (SERIES.test(chart.type)) {
+    const fmt = ((chart.metadata.data as Record<string, Json> | undefined)?.["column-format"] ?? {}) as Record<string, { ignore?: boolean }>;
+    const drawnAxes = Object.values((chart.metadata.axes ?? {}) as Record<string, Json>).flat().filter((x): x is string => typeof x === "string");
+    const body = rows;
+    const isNum = (j: number) => body.every((r) => (r[j] ?? "").trim() === "" || num(r[j]) !== null);
+    const labelledElsewhere = header.some((_, j) => j > 0 && !isNum(j));
+    header.forEach((col, j) => {
+      if ((j === 0 && !labelledElsewhere) || fmt[col]?.ignore || !body.every((r) => (r[j] ?? "").trim() === "" || num(r[j]) !== null)) return;
+      if (drawnAxes.length && !drawnAxes.includes(col)) return;
+      if (isIdColumn(col, body, j)) issues.push(`"${col}" numbers or identifies rows but will be drawn as a value. Hide it: data.column-format["${col}"].ignore = true.`);
+      else if (UNCERTAIN.test(col)) issues.push(`"${col}" looks like a margin of error but will be drawn as its own series. Hide it: data.column-format["${col}"].ignore = true (it stays usable in tooltips).`);
+    });
+  }
+
+  // spreadsheet leftovers: note/source lines under the table, and total rows among the categories
+  if (chart.type !== "locator-map") {
+    const noteRows = rows.filter((r) => /^(source|sources|note|notes|\*|†|footnote)\b/i.test((r[0] ?? "").trim()) && r.slice(1).every((x) => !(x ?? "").trim()));
+    if (noteRows.length) issues.push(`${noteRows.length} row(s) look like notes from the spreadsheet, not data (e.g. ${JSON.stringify(noteRows[0][0].slice(0, 40))}). Remove them from the data; put sources in describe.source-name and notes in annotate.notes.`);
+    const totals = rows.filter((r) => /^(total|all|grand total|overall|sum|average|all (states|counties|towns|districts))\b/i.test((r[0] ?? "").trim()));
+    if (totals.length && rows.length > 2) issues.push(`"${totals[0][0]}" looks like a total or average row: it will be drawn alongside the categories${/maps/.test(chart.type) ? " (and matches no region)" : ""}. Remove it, or mention it in the description.`);
+  }
+
+  // choropleths without a value column: Datawrapper colours by the first numeric column, often the key itself
+  if (chart.type === "d3-maps-choropleth") {
+    const axes = (chart.metadata.axes ?? {}) as Record<string, Json>;
+    if (typeof axes.values !== "string" || !header.includes(axes.values)) {
+      const keyI = typeof axes.keys === "string" ? header.indexOf(axes.keys) : 0;
+      const firstNum = header.find((_, j) => rows.every((r) => num(r[j]) !== null));
+      issues.push(
+        `No value column set (axes.values), so Datawrapper colours regions by "${firstNum ?? header[1]}"${firstNum && header.indexOf(firstNum) === keyI ? ", the key codes themselves: the map looks plausible but means nothing" : ""}. Set axes.values to the column to colour by.`,
+      );
     }
   }
 

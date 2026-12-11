@@ -98,3 +98,39 @@ for (const w of warnings) console.log(\`  note: \${w.path}: \${w.message}\`);
 if (notStored.length) console.log("  not stored:", notStored);
 `;
 }
+
+// ---- what changed between two versions ----------------------------------------------------------
+
+const ANNOTATIONS: Record<string, string> = { "visualize.text-annotations": "note", "visualize.range-annotations": "highlighted range" };
+const short = (v: Json | undefined) => {
+  const t = v === undefined ? "(not set)" : JSON.stringify(v);
+  return t.length > 60 ? `${t.slice(0, 57)}…` : t;
+};
+
+/**
+ * The settings that changed from one version's metadata to the next, as readable lines
+ * ("visualize.colorscale.rangeMax: (not set) → 20"). Records written by acw and the connector
+ * (custom.*) and values Datawrapper computes are left out; notes and ranges are counted.
+ */
+export function settingsChanges(prev: Metadata, next: Metadata, limit = 12): string[] {
+  const out: string[] = [];
+  const walk = (a: Json | undefined, b: Json | undefined, path: string) => {
+    if (SKIP.has(path) || path === "custom" || path.startsWith("custom.") || path === "publish" || path.startsWith("publish.")) return;
+    if (ANNOTATIONS[path]) {
+      const n = (x: Json | undefined) => (Array.isArray(x) ? x.length : 0);
+      if (JSON.stringify(a ?? []) !== JSON.stringify(b ?? [])) {
+        const w = ANNOTATIONS[path];
+        out.push(n(a) === n(b) ? `${w}s edited (${n(b)})` : `${w}s: ${n(a)} → ${n(b)}`);
+      }
+      return;
+    }
+    if (isObj(a) || isObj(b)) {
+      const keys = new Set([...Object.keys(isObj(a) ? a : {}), ...Object.keys(isObj(b) ? b : {})]);
+      for (const k of keys) walk(isObj(a) ? a[k] : undefined, isObj(b) ? b[k] : undefined, path ? `${path}.${k}` : k);
+      return;
+    }
+    if (JSON.stringify(a ?? null) !== JSON.stringify(b ?? null)) out.push(`${path}: ${short(a)} → ${short(b)}`);
+  };
+  walk(prev as unknown as Json, next as unknown as Json, "");
+  return out.length > limit ? [...out.slice(0, limit), `and ${out.length - limit} more`] : out;
+}
